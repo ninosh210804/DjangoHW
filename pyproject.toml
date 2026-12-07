@@ -1,0 +1,39 @@
+[tool.ruff]
+# PEP 8 / flake8 default line length.
+line-length = 79
+target-version = "py312"
+# Auto-generated files are not linted.
+extend-exclude = ["apps/*/migrations"]
+
+[tool.ruff.lint]
+select = [
+    "E",        # pycodestyle errors
+    "W",        # pycodestyle warnings
+    "F",        # pyflakes
+    "I",        # isort (import order)
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # flake8-bugbear
+    "ANN",      # flake8-annotations (type hints for args and returns)
+    "PLR2004",  # magic values used in comparisons
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "settings"]
+# stdlib + third party -> Django REST framework -> Django -> local code.
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "drf",
+    "django",
+    "first-party",
+    "local-folder",
+]
+
+[tool.ruff.lint.isort.sections]
+drf = ["rest_framework", "rest_framework_simplejwt"]
+django = ["django"]
+
+[tool.ruff.format]
+quote-style = "single"
