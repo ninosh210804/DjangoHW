@@ -1,4 +1,8 @@
 from unfold.admin import ModelAdmin
+from unfold.contrib.filters.admin import (
+    AutocompleteSelectFilter,
+    RangeDateTimeFilter,
+)
 from unfold.decorators import display
 from unfold.sections import TableSection
 
@@ -7,8 +11,12 @@ from django.db.models import Count, Prefetch, QuerySet
 from django.http import HttpRequest
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.text import Truncator
 
-from apps.blog.constants import CATEGORY_SECTION_POSTS_LIMIT
+from apps.blog.constants import (
+    CATEGORY_SECTION_POSTS_LIMIT,
+    COMMENT_BODY_PREVIEW_LENGTH,
+)
 from apps.blog.models import Category, Comment, Post, Tag
 
 
@@ -100,5 +108,24 @@ class PostAdmin(ModelAdmin):
 
 @admin.register(Comment)
 class CommentAdmin(ModelAdmin):
-    list_display = ('post', 'author', 'created_at')
-    raw_id_fields = ('post', 'author')
+    list_display = ('post_title', 'author', 'short_body', 'created_at')
+    # Both foreign keys are read in the list, so load them in the same
+    # query instead of one query per row (N+1).
+    list_select_related = ('post', 'author')
+    list_filter = [
+        ('post', AutocompleteSelectFilter),
+        ('author', AutocompleteSelectFilter),
+        ('created_at', RangeDateTimeFilter),
+    ]
+    list_filter_submit = True  # filters are applied with a button
+    search_fields = ('body', 'author__email', 'post__title')
+    autocomplete_fields = ('post', 'author')
+    ordering = ('-created_at',)
+
+    @display(description='Post', ordering='post__title')
+    def post_title(self, obj: Comment) -> str:
+        return obj.post.title
+
+    @display(description='Comment')
+    def short_body(self, obj: Comment) -> str:
+        return Truncator(obj.body).chars(COMMENT_BODY_PREVIEW_LENGTH)

@@ -79,3 +79,5 @@ SEED_NO_PUBLISHED_POSTS_ERROR = (
 # --- Admin ----------------------------------------------------------------
 # Posts shown when a category row is expanded in the admin list.
 CATEGORY_SECTION_POSTS_LIMIT = 10
+# Characters of a comment body shown in the admin list (with the ellipsis).
+COMMENT_BODY_PREVIEW_LENGTH = 60

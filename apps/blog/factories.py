@@ -11,11 +11,17 @@ PASSWORD = 'S3cret-pass!'
 _counter = count(1)
 
 
-def create_user(email: str | None = None, **extra_fields: bool) -> User:
+def create_user(
+    email: str | None = None,
+    password: str | None = None,
+    **extra_fields: bool,
+) -> User:
+    """Create a user. Without a password it is unusable, which is much
+    faster than hashing one (tests log in with ``force_login``)."""
     number = next(_counter)
     return User.objects.create_user(
         email or f'user{number}@example.com',
-        PASSWORD,
+        password,
         first_name=f'First{number}',
         last_name=f'Last{number}',
         **extra_fields,
@@ -26,7 +32,7 @@ def create_superuser() -> User:
     number = next(_counter)
     return User.objects.create_superuser(
         f'root{number}@example.com',
-        PASSWORD,
+        None,
         first_name='Root',
         last_name='User',
     )
