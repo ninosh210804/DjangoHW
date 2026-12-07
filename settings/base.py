@@ -71,7 +71,7 @@ ROOT_URLCONF = 'settings.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],  # overrides admin/index.html
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -193,6 +193,7 @@ UNFOLD = {
     'SITE_SYMBOL': 'edit_note',  # Material Symbols icon name
     'COLORS': {'primary': UNFOLD_PRIMARY_COLORS},
     'ENVIRONMENT': 'apps.blog.callbacks.environment_callback',
+    'DASHBOARD_CALLBACK': 'apps.blog.callbacks.dashboard_callback',
     'SITE_DROPDOWN': [
         {
             'icon': 'code',
