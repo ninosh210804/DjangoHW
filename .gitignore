@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+!settings/env/
+
+# Secrets (never commit real values; commit .env.example only)
+.env
+!.env.example
+
+# Logs (keep the directory, ignore the files)
+logs/*
+!logs/.gitkeep
+
+# Local databases and uploads
+*.sqlite3
+*.sqlite3-journal
+media/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
