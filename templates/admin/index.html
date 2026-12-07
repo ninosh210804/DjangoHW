@@ -1,0 +1,56 @@
+{% extends 'admin/base.html' %}
+
+{% load i18n unfold %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    {% component "unfold/components/container.html" with class="flex flex-col gap-6" %}
+        {# Cards: users, published posts, drafts, comments #}
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {% for card in dashboard_cards %}
+                {% component "unfold/components/card.html" with href=card.href icon=card.icon %}
+                    {% component "unfold/components/text.html" %}
+                        {{ card.title }}
+                    {% endcomponent %}
+
+                    {% component "unfold/components/title.html" with class="mt-1" %}
+                        {{ card.value }}
+                    {% endcomponent %}
+                {% endcomponent %}
+            {% endfor %}
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-3">
+            {# Bar chart: posts per category #}
+            <div class="flex flex-col lg:col-span-2">
+                {% component "unfold/components/card.html" with title="Posts per category" description="Number of posts in every category" title_icon="bar_chart" %}
+                    {% component "unfold/components/chart/bar.html" with data=posts_chart height=chart_height %}
+                    {% endcomponent %}
+                {% endcomponent %}
+            </div>
+
+            {# Progress bars: published vs draft #}
+            <div class="flex flex-col">
+                {% component "unfold/components/card.html" with title="Published vs drafts" description="Share of all posts" title_icon="donut_large" %}
+                    <div class="flex flex-col gap-6">
+                        {% for item in status_progress %}
+                            {% component "unfold/components/progress.html" with title=item.title description=item.description value=item.value %}
+                            {% endcomponent %}
+                        {% endfor %}
+                    </div>
+                {% endcomponent %}
+            </div>
+        </div>
+
+        {# Table: top 5 authors #}
+        {% component "unfold/components/card.html" with title="Top authors" description="Authors with the most posts" title_icon="emoji_events" %}
+            {% component "unfold/components/table.html" with table=top_authors card_included=1 striped=1 %}
+            {% endcomponent %}
+        {% endcomponent %}
+    {% endcomponent %}
+{% endblock %}

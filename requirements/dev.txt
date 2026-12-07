@@ -1,2 +1,3 @@
 -r base.txt
 ruff==0.17.6
+faker==40.69.0

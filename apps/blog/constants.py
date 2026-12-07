@@ -5,3 +5,91 @@ TAG_NAME_MAX_LENGTH = 50
 POST_TITLE_MAX_LENGTH = 200
 # Long enough for the longest status value ("published").
 POST_STATUS_MAX_LENGTH = 10
+
+# --- Seed command (python manage.py seed) ---------------------------------
+DEFAULT_USERS = 20
+DEFAULT_POSTS = 100
+DEFAULT_COMMENTS = 500
+
+# One password for every seeded user (hashed once, see the seed command).
+SEED_PASSWORD = 'seed-password-123'
+SEED_EMAIL_DOMAIN = 'example.com'
+
+INACTIVE_USER_RATIO = 0.15
+STAFF_USER_RATIO = 0.05
+PUBLISHED_POST_RATIO = 0.7
+NO_CATEGORY_POST_RATIO = 0.1
+
+MAX_TAGS_PER_POST = 5
+TITLE_WORDS = 6
+MIN_BODY_PARAGRAPHS = 3
+MAX_BODY_PARAGRAPHS = 6
+MIN_COMMENT_SENTENCES = 1
+MAX_COMMENT_SENTENCES = 3
+
+SEED_BATCH_SIZE = 500
+SLUG_MAX_LENGTH = 50  # default SlugField length
+SLUG_SUFFIX_START = 2  # my-post, my-post-2, my-post-3, ...
+FALLBACK_SLUG = 'post'
+
+CATEGORY_NAMES = [
+    'Python',
+    'Django',
+    'DevOps',
+    'Databases',
+    'Web Development',
+    'Machine Learning',
+    'Testing',
+    'Career',
+]
+
+TAG_NAMES = [
+    'API',
+    'REST',
+    'ORM',
+    'PostgreSQL',
+    'Docker',
+    'Kubernetes',
+    'Git',
+    'Linux',
+    'Security',
+    'Performance',
+    'Caching',
+    'Async',
+    'Tutorial',
+    'Best Practices',
+    'Debugging',
+    'Deployment',
+    'Refactoring',
+    'Open Source',
+    'Type Hints',
+    'Automation',
+]
+
+SEED_NEGATIVE_ERROR = '--{option} must not be negative (got {value}).'
+SEED_NO_USERS_ERROR = (
+    'Cannot create posts or comments: there are no users. '
+    'Use --users or create a user first.'
+)
+SEED_NO_PUBLISHED_POSTS_ERROR = (
+    'Cannot create comments: there are no published posts. '
+    'Use --posts to create some.'
+)
+
+# --- Admin ----------------------------------------------------------------
+# Posts shown when a category row is expanded in the admin list.
+CATEGORY_SECTION_POSTS_LIMIT = 10
+# Characters of a comment body shown in the admin list (with the ellipsis).
+COMMENT_BODY_PREVIEW_LENGTH = 60
+# Comments shown when a post row is expanded in the admin list.
+POST_SECTION_COMMENTS_LIMIT = 10
+# Comments per page in the inline on the post edit page.
+POST_COMMENTS_INLINE_PER_PAGE = 10
+# Dashboard
+TOP_AUTHORS_LIMIT = 5
+PERCENT_TOTAL = 100
+CHART_HEIGHT = 320  # px
+CHART_BAR_RADIUS = 6  # px
+# Unfold draws bars at most 4 px wide by default, which looks like lines.
+CHART_BAR_MAX_THICKNESS = 40  # px
+UNCATEGORIZED_LABEL = 'No category'

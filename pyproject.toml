@@ -21,6 +21,8 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 # Environment modules intentionally do ``from settings.base import *``.
 "settings/env/*.py" = ["F403", "F405"]
+# BaseCommand.handle(self, *args, **options) is typed with Any by design.
+"apps/*/management/commands/*.py" = ["ANN401"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["apps", "settings"]

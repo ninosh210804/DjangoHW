@@ -8,6 +8,13 @@ imported from ``settings.conf``.
 from datetime import timedelta
 from pathlib import Path
 
+from django.urls import reverse_lazy
+
+from apps.blog.callbacks import (
+    posts_all_link,
+    posts_drafts_link,
+    posts_published_link,
+)
 from settings import conf
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,6 +27,14 @@ LOG_FILE_BACKUP_COUNT = 3
 SECRET_KEY = conf.SECRET_KEY
 ALLOWED_HOSTS = conf.ALLOWED_HOSTS
 DEBUG = False  # overridden in settings.env.local
+
+# Unfold must be listed above django.contrib.admin, otherwise its templates
+# and styles are not applied.
+UNFOLD_APPS = [
+    'unfold',
+    'unfold.contrib.filters',
+    'unfold.contrib.forms',
+]
 
 DJANGO_APPS = [
     'django.contrib.admin',
@@ -39,7 +54,7 @@ LOCAL_APPS = [
     'apps.blog',
 ]
 
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+INSTALLED_APPS = UNFOLD_APPS + DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -56,7 +71,7 @@ ROOT_URLCONF = 'settings.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],  # overrides admin/index.html
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -145,5 +160,128 @@ LOGGING = {
     'root': {
         'handlers': ['console', 'file'],
         'level': conf.LOG_LEVEL,
+    },
+}
+
+
+# --- Django Unfold admin -------------------------------------------------
+
+GITHUB_REPOSITORY_URL = 'https://github.com/ninosh210804/DjangoHW'
+UNFOLD_DOCS_URL = 'https://unfoldadmin.com/docs/'
+
+# Tailwind "teal" shades (https://tailwindcss.com/docs/colors).
+UNFOLD_PRIMARY_COLORS = {
+    '50': '#f0fdfa',
+    '100': '#ccfbf1',
+    '200': '#99f6e4',
+    '300': '#5eead4',
+    '400': '#2dd4bf',
+    '500': '#14b8a6',
+    '600': '#0d9488',
+    '700': '#0f766e',
+    '800': '#115e59',
+    '900': '#134e4a',
+    '950': '#042f2e',
+}
+
+# Callbacks are given as dotted paths: they are imported lazily, after the
+# app registry is ready (see apps/blog/callbacks.py).
+UNFOLD = {
+    'SITE_TITLE': 'Blog API',
+    'SITE_HEADER': 'Blog API',
+    'SITE_SUBHEADER': 'Content administration',
+    'SITE_SYMBOL': 'edit_note',  # Material Symbols icon name
+    'COLORS': {'primary': UNFOLD_PRIMARY_COLORS},
+    'ENVIRONMENT': 'apps.blog.callbacks.environment_callback',
+    'DASHBOARD_CALLBACK': 'apps.blog.callbacks.dashboard_callback',
+    'SITE_DROPDOWN': [
+        {
+            'icon': 'code',
+            'title': 'GitHub repository',
+            'link': GITHUB_REPOSITORY_URL,
+        },
+        {
+            'icon': 'menu_book',
+            'title': 'Unfold documentation',
+            'link': UNFOLD_DOCS_URL,
+        },
+    ],
+    # Cmd+K / Ctrl+K: search over pages and over the objects of all models.
+    'COMMAND': {
+        'search_models': True,
+        'show_history': True,
+    },
+    # Tabs above the post list: All / Published / Drafts.
+    'TABS': [
+        {
+            'models': ['blog.post'],
+            'items': [
+                {'title': 'All', 'link': posts_all_link},
+                {'title': 'Published', 'link': posts_published_link},
+                {'title': 'Drafts', 'link': posts_drafts_link},
+            ],
+        },
+    ],
+    'SIDEBAR': {
+        'show_search': False,
+        'show_all_applications': False,
+        'navigation': [
+            {
+                'title': 'Overview',
+                'items': [
+                    {
+                        'title': 'Dashboard',
+                        'icon': 'dashboard',
+                        'link': reverse_lazy('admin:index'),
+                    },
+                ],
+            },
+            {
+                'title': 'Content',
+                'separator': True,
+                'items': [
+                    {
+                        'title': 'Posts',
+                        'icon': 'article',
+                        'link': reverse_lazy('admin:blog_post_changelist'),
+                        'badge': 'apps.blog.callbacks.drafts_badge',
+                        'badge_variant': 'warning',
+                    },
+                    {
+                        'title': 'Comments',
+                        'icon': 'forum',
+                        'link': reverse_lazy('admin:blog_comment_changelist'),
+                    },
+                    {
+                        'title': 'Categories',
+                        'icon': 'category',
+                        'link': reverse_lazy('admin:blog_category_changelist'),
+                    },
+                    {
+                        'title': 'Tags',
+                        'icon': 'sell',
+                        'link': reverse_lazy('admin:blog_tag_changelist'),
+                    },
+                ],
+            },
+            {
+                'title': 'Users & Access',
+                'separator': True,
+                'items': [
+                    {
+                        'title': 'Users',
+                        'icon': 'person',
+                        'link': reverse_lazy('admin:auths_user_changelist'),
+                        'permission': 'apps.blog.callbacks.superuser_only',
+                    },
+                    {
+                        'title': 'Groups',
+                        'icon': 'group',
+                        'link': reverse_lazy('admin:auth_group_changelist'),
+                        'permission': 'apps.blog.callbacks.superuser_only',
+                    },
+                ],
+            },
+        ],
     },
 }
