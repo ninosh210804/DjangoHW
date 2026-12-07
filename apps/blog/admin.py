@@ -195,6 +195,9 @@ class PostAdmin(ModelAdmin):
         ('created_at', RangeDateTimeFilter),
     ]
     list_filter_submit = True  # filters are applied with a button
+    # On wide screens the filters stay open next to the list instead of
+    # covering it (narrow screens still get the slide-in panel).
+    list_filter_sheet = False
     search_fields = ('title', 'body', 'author__email')
     list_sections = [PostCommentsSection]  # click a row to see comments
     ordering = ('-created_at',)

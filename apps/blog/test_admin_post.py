@@ -147,6 +147,11 @@ class PostFilterTests(TestCase):
     def test_filters_are_applied_with_a_button(self) -> None:
         self.assertTrue(PostAdmin.list_filter_submit)
 
+    def test_filters_stay_open_next_to_the_list_on_wide_screens(
+        self,
+    ) -> None:
+        self.assertFalse(PostAdmin.list_filter_sheet)
+
     def test_filter_widgets_are_rendered(self) -> None:
         # Django hides a related-object filter with fewer than 2 choices.
         for _ in range(2):
