@@ -75,3 +75,7 @@ SEED_NO_PUBLISHED_POSTS_ERROR = (
     'Cannot create comments: there are no published posts. '
     'Use --posts to create some.'
 )
+
+# --- Admin ----------------------------------------------------------------
+# Posts shown when a category row is expanded in the admin list.
+CATEGORY_SECTION_POSTS_LIMIT = 10
