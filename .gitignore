@@ -30,3 +30,6 @@ media/
 .idea/
 .vscode/
 .DS_Store
+
+# Collected static files
+staticfiles/
