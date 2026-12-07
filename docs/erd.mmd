@@ -1,0 +1,50 @@
+erDiagram
+    USER ||--o{ POST : "writes"
+    USER ||--o{ COMMENT : "writes"
+    CATEGORY |o--o{ POST : "groups"
+    POST }o--o{ TAG : "tagged with"
+    POST ||--o{ COMMENT : "has"
+
+    USER {
+        bigint id PK
+        varchar_254 email UK "login field, stored lowercase"
+        varchar_50 first_name "required"
+        varchar_50 last_name "required"
+        boolean is_active "default true"
+        boolean is_staff "default false"
+        boolean is_superuser "PermissionsMixin"
+        varchar_128 password "hashed, AbstractBaseUser"
+        datetime last_login "nullable, AbstractBaseUser"
+    }
+
+    CATEGORY {
+        bigint id PK
+        varchar_100 name UK
+        varchar_50 slug UK
+    }
+
+    TAG {
+        bigint id PK
+        varchar_50 name UK
+        varchar_50 slug UK
+    }
+
+    POST {
+        bigint id PK
+        bigint author_id FK "USER, on delete CASCADE"
+        varchar_200 title
+        varchar_50 slug UK
+        text body
+        bigint category_id FK "CATEGORY, nullable, on delete SET NULL"
+        varchar_10 status "draft or published, default draft"
+        datetime created_at "auto on creation"
+        datetime updated_at "auto on every save"
+    }
+
+    COMMENT {
+        bigint id PK
+        bigint post_id FK "POST, on delete CASCADE"
+        bigint author_id FK "USER, on delete CASCADE"
+        text body
+        datetime created_at "auto on creation"
+    }

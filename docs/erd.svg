@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1621" height="740" viewBox="0 0 1621 740">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M496.1,123.0 L591.1,123.0 L591.1,149.0 L686.1,149.0" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="496.1" cy="123.0" r="3.2" fill="#4b5563"/>
+<circle cx="686.1" cy="149.0" r="3.2" fill="#4b5563"/>
+<text x="502.1" y="117.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">1</text>
+<text x="680.1" y="143.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="end">0..N</text>
+<rect x="568.1" y="125.0" width="46" height="16" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="591.1" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#374151" font-weight="normal" font-style="italic" text-anchor="middle">writes</text>
+<path d="M1176.2,253.0 L1252.2,253.0 L1252.2,123.0 L1366.2,123.0" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1176.2" cy="253.0" r="3.2" fill="#4b5563"/>
+<circle cx="1366.2" cy="123.0" r="3.2" fill="#4b5563"/>
+<text x="1182.2" y="247.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">0..N</text>
+<text x="1360.2" y="117.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="end">0..1</text>
+<rect x="1229.2" y="177.0" width="46" height="16" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="1252.2" y="189.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#374151" font-weight="normal" font-style="italic" text-anchor="middle">groups</text>
+<path d="M1176.2,279.0 L1299.7,279.0 L1299.7,311.0 L1366.2,311.0" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="1176.2" cy="279.0" r="3.2" fill="#4b5563"/>
+<circle cx="1366.2" cy="311.0" r="3.2" fill="#4b5563"/>
+<text x="1182.2" y="273.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">0..N</text>
+<text x="1360.2" y="305.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="end">0..N</text>
+<rect x="1261.7" y="284.0" width="76" height="16" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="1299.7" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#374151" font-weight="normal" font-style="italic" text-anchor="middle">tagged with</text>
+<path d="M959.9,370.0 L959.9,480.0" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="959.9" cy="370.0" r="3.2" fill="#4b5563"/>
+<circle cx="959.9" cy="480.0" r="3.2" fill="#4b5563"/>
+<text x="967.9" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">1</text>
+<text x="967.9" y="472.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">0..N</text>
+<rect x="945.9" y="418.0" width="28" height="16" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="959.9" y="430.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#374151" font-weight="normal" font-style="italic" text-anchor="middle">has</text>
+<path d="M268.1,344.0 L268.1,585.0 L686.1,585.0" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="268.1" cy="344.0" r="3.2" fill="#4b5563"/>
+<circle cx="686.1" cy="585.0" r="3.2" fill="#4b5563"/>
+<text x="276.1" y="360.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">1</text>
+<text x="680.1" y="579.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#111827" font-weight="bold" font-style="normal" text-anchor="end">0..N</text>
+<rect x="454.1" y="560.0" width="46" height="16" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="477.1" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#374151" font-weight="normal" font-style="italic" text-anchor="middle">writes</text>
+<rect x="40.0" y="70.0" width="456.1" height="274.0" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<path d="M40.0,110.0 V78.0 a8,8 0 0 1 8,-8 H488.1 a8,8 0 0 1 8,8 V110.0 Z" fill="#1d4ed8"/>
+<text x="52.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start">User</text>
+<text x="52.0" y="103.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" fill="#dbeafe" font-weight="normal" font-style="normal" text-anchor="start">auths_user</text>
+<rect x="52.0" y="115.0" width="24" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="0.8"/>
+<text x="64.0" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#b45309" font-weight="bold" font-style="normal" text-anchor="middle">PK</text>
+<text x="90.0" y="127.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">id</text>
+<text x="191.6" y="127.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="293.2" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">auto increment</text>
+<rect x="41.0" y="136.0" width="454.1" height="26" fill="#eff6ff"/>
+<rect x="52.0" y="141.0" width="24" height="16" rx="4" fill="#cffafe" stroke="#0e7490" stroke-width="0.8"/>
+<text x="64.0" y="153.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#0e7490" font-weight="bold" font-style="normal" text-anchor="middle">UK</text>
+<text x="90.0" y="153.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">email</text>
+<text x="191.6" y="153.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(254)</text>
+<text x="293.2" y="153.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">login field, stored lowercase</text>
+<text x="90.0" y="179.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">first_name</text>
+<text x="191.6" y="179.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(50)</text>
+<text x="293.2" y="179.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">required</text>
+<rect x="41.0" y="188.0" width="454.1" height="26" fill="#eff6ff"/>
+<text x="90.0" y="205.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">last_name</text>
+<text x="191.6" y="205.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(50)</text>
+<text x="293.2" y="205.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">required</text>
+<text x="90.0" y="231.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">is_active</text>
+<text x="191.6" y="231.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">boolean</text>
+<text x="293.2" y="231.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">default true</text>
+<rect x="41.0" y="240.0" width="454.1" height="26" fill="#eff6ff"/>
+<text x="90.0" y="257.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">is_staff</text>
+<text x="191.6" y="257.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">boolean</text>
+<text x="293.2" y="257.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">default false</text>
+<text x="90.0" y="283.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">is_superuser</text>
+<text x="191.6" y="283.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">boolean</text>
+<text x="293.2" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">from PermissionsMixin</text>
+<rect x="41.0" y="292.0" width="454.1" height="26" fill="#eff6ff"/>
+<text x="90.0" y="309.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">password</text>
+<text x="191.6" y="309.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(128)</text>
+<text x="293.2" y="309.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">hashed, from AbstractBaseUser</text>
+<text x="90.0" y="335.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">last_login</text>
+<text x="191.6" y="335.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">datetime</text>
+<text x="293.2" y="335.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">nullable, from AbstractBaseUser</text>
+<rect x="40.0" y="70.0" width="456.1" height="274.0" rx="8" fill="none" stroke="#1d4ed8" stroke-width="1.5"/>
+<rect x="686.1" y="70.0" width="490.1" height="300.0" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+<path d="M686.1,110.0 V78.0 a8,8 0 0 1 8,-8 H1168.2 a8,8 0 0 1 8,8 V110.0 Z" fill="#047857"/>
+<text x="698.1" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start">Post</text>
+<text x="698.1" y="103.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" fill="#dbeafe" font-weight="normal" font-style="normal" text-anchor="start">blog_post</text>
+<rect x="698.1" y="115.0" width="24" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="0.8"/>
+<text x="710.1" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#b45309" font-weight="bold" font-style="normal" text-anchor="middle">PK</text>
+<text x="736.1" y="127.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">id</text>
+<text x="830.4" y="127.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="932.0" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="687.1" y="136.0" width="488.1" height="26" fill="#ecfdf5"/>
+<rect x="698.1" y="141.0" width="24" height="16" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.8"/>
+<text x="710.1" y="153.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#6d28d9" font-weight="bold" font-style="normal" text-anchor="middle">FK</text>
+<text x="736.1" y="153.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">author_id</text>
+<text x="830.4" y="153.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="932.0" y="153.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">User, on delete CASCADE</text>
+<text x="736.1" y="179.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">title</text>
+<text x="830.4" y="179.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(200)</text>
+<text x="932.0" y="179.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="687.1" y="188.0" width="488.1" height="26" fill="#ecfdf5"/>
+<rect x="698.1" y="193.0" width="24" height="16" rx="4" fill="#cffafe" stroke="#0e7490" stroke-width="0.8"/>
+<text x="710.1" y="205.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#0e7490" font-weight="bold" font-style="normal" text-anchor="middle">UK</text>
+<text x="736.1" y="205.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">slug</text>
+<text x="830.4" y="205.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(50)</text>
+<text x="932.0" y="205.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<text x="736.1" y="231.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">body</text>
+<text x="830.4" y="231.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">text</text>
+<text x="932.0" y="231.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="687.1" y="240.0" width="488.1" height="26" fill="#ecfdf5"/>
+<rect x="698.1" y="245.0" width="24" height="16" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.8"/>
+<text x="710.1" y="257.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#6d28d9" font-weight="bold" font-style="normal" text-anchor="middle">FK</text>
+<text x="736.1" y="257.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">category_id</text>
+<text x="830.4" y="257.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="932.0" y="257.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">Category, nullable, SET NULL</text>
+<rect x="698.1" y="271.0" width="30" height="16" rx="4" fill="#ffe4e6" stroke="#be123c" stroke-width="0.8"/>
+<text x="713.1" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#be123c" font-weight="bold" font-style="normal" text-anchor="middle">M2M</text>
+<text x="736.1" y="283.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">tags</text>
+<text x="830.4" y="283.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">many-to-many</text>
+<text x="932.0" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">Tag, via blog_post_tags (may be empty)</text>
+<rect x="687.1" y="292.0" width="488.1" height="26" fill="#ecfdf5"/>
+<text x="736.1" y="309.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">status</text>
+<text x="830.4" y="309.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(10)</text>
+<text x="932.0" y="309.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">draft | published, default draft</text>
+<text x="736.1" y="335.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">created_at</text>
+<text x="830.4" y="335.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">datetime</text>
+<text x="932.0" y="335.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">set on creation</text>
+<rect x="687.1" y="344.0" width="488.1" height="26" fill="#ecfdf5"/>
+<text x="736.1" y="361.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">updated_at</text>
+<text x="830.4" y="361.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">datetime</text>
+<text x="932.0" y="361.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">set on every save</text>
+<rect x="686.1" y="70.0" width="490.1" height="300.0" rx="8" fill="none" stroke="#047857" stroke-width="1.5"/>
+<rect x="1366.2" y="70.0" width="214.8" height="118.0" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+<path d="M1366.2,110.0 V78.0 a8,8 0 0 1 8,-8 H1573.0 a8,8 0 0 1 8,8 V110.0 Z" fill="#047857"/>
+<text x="1378.2" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start">Category</text>
+<text x="1378.2" y="103.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" fill="#dbeafe" font-weight="normal" font-style="normal" text-anchor="start">blog_category</text>
+<rect x="1378.2" y="115.0" width="24" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="0.8"/>
+<text x="1390.2" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#b45309" font-weight="bold" font-style="normal" text-anchor="middle">PK</text>
+<text x="1416.2" y="127.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">id</text>
+<text x="1459.4" y="127.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="1561.0" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="1367.2" y="136.0" width="212.8" height="26" fill="#ecfdf5"/>
+<rect x="1378.2" y="141.0" width="24" height="16" rx="4" fill="#cffafe" stroke="#0e7490" stroke-width="0.8"/>
+<text x="1390.2" y="153.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#0e7490" font-weight="bold" font-style="normal" text-anchor="middle">UK</text>
+<text x="1416.2" y="153.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">name</text>
+<text x="1459.4" y="153.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(100)</text>
+<text x="1561.0" y="153.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="1378.2" y="167.0" width="24" height="16" rx="4" fill="#cffafe" stroke="#0e7490" stroke-width="0.8"/>
+<text x="1390.2" y="179.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#0e7490" font-weight="bold" font-style="normal" text-anchor="middle">UK</text>
+<text x="1416.2" y="179.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">slug</text>
+<text x="1459.4" y="179.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(50)</text>
+<text x="1561.0" y="179.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="1366.2" y="70.0" width="214.8" height="118.0" rx="8" fill="none" stroke="#047857" stroke-width="1.5"/>
+<rect x="1366.2" y="258.0" width="214.8" height="118.0" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+<path d="M1366.2,298.0 V266.0 a8,8 0 0 1 8,-8 H1573.0 a8,8 0 0 1 8,8 V298.0 Z" fill="#047857"/>
+<text x="1378.2" y="276.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start">Tag</text>
+<text x="1378.2" y="291.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" fill="#dbeafe" font-weight="normal" font-style="normal" text-anchor="start">blog_tag</text>
+<rect x="1378.2" y="303.0" width="24" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="0.8"/>
+<text x="1390.2" y="315.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#b45309" font-weight="bold" font-style="normal" text-anchor="middle">PK</text>
+<text x="1416.2" y="315.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">id</text>
+<text x="1459.4" y="315.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="1553.7" y="315.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="1367.2" y="324.0" width="212.8" height="26" fill="#ecfdf5"/>
+<rect x="1378.2" y="329.0" width="24" height="16" rx="4" fill="#cffafe" stroke="#0e7490" stroke-width="0.8"/>
+<text x="1390.2" y="341.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#0e7490" font-weight="bold" font-style="normal" text-anchor="middle">UK</text>
+<text x="1416.2" y="341.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">name</text>
+<text x="1459.4" y="341.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(50)</text>
+<text x="1553.7" y="341.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="1378.2" y="355.0" width="24" height="16" rx="4" fill="#cffafe" stroke="#0e7490" stroke-width="0.8"/>
+<text x="1390.2" y="367.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#0e7490" font-weight="bold" font-style="normal" text-anchor="middle">UK</text>
+<text x="1416.2" y="367.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">slug</text>
+<text x="1459.4" y="367.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">varchar(50)</text>
+<text x="1553.7" y="367.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="1366.2" y="258.0" width="214.8" height="118.0" rx="8" fill="none" stroke="#047857" stroke-width="1.5"/>
+<rect x="686.1" y="480.0" width="365.1" height="170.0" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+<path d="M686.1,520.0 V488.0 a8,8 0 0 1 8,-8 H1043.2 a8,8 0 0 1 8,8 V520.0 Z" fill="#047857"/>
+<text x="698.1" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#ffffff" font-weight="bold" font-style="normal" text-anchor="start">Comment</text>
+<text x="698.1" y="513.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="11" fill="#dbeafe" font-weight="normal" font-style="normal" text-anchor="start">blog_comment</text>
+<rect x="698.1" y="525.0" width="24" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="0.8"/>
+<text x="710.1" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#b45309" font-weight="bold" font-style="normal" text-anchor="middle">PK</text>
+<text x="736.1" y="537.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">id</text>
+<text x="823.1" y="537.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="895.5" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<rect x="687.1" y="546.0" width="363.1" height="26" fill="#ecfdf5"/>
+<rect x="698.1" y="551.0" width="24" height="16" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.8"/>
+<text x="710.1" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#6d28d9" font-weight="bold" font-style="normal" text-anchor="middle">FK</text>
+<text x="736.1" y="563.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">post_id</text>
+<text x="823.1" y="563.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="895.5" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">Post, on delete CASCADE</text>
+<rect x="698.1" y="577.0" width="24" height="16" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.8"/>
+<text x="710.1" y="589.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#6d28d9" font-weight="bold" font-style="normal" text-anchor="middle">FK</text>
+<text x="736.1" y="589.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">author_id</text>
+<text x="823.1" y="589.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">bigint</text>
+<text x="895.5" y="589.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">User, on delete CASCADE</text>
+<rect x="687.1" y="598.0" width="363.1" height="26" fill="#ecfdf5"/>
+<text x="736.1" y="615.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">body</text>
+<text x="823.1" y="615.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">text</text>
+<text x="895.5" y="615.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start"></text>
+<text x="736.1" y="641.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#111827" font-weight="normal" font-style="normal" text-anchor="start">created_at</text>
+<text x="823.1" y="641.0" font-family="Menlo, 'DejaVu Sans Mono', Consolas, monospace" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">datetime</text>
+<text x="895.5" y="641.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b7280" font-weight="normal" font-style="italic" text-anchor="start">set on creation</text>
+<rect x="686.1" y="480.0" width="365.1" height="170.0" rx="8" fill="none" stroke="#047857" stroke-width="1.5"/>
+<rect x="40" y="689" width="14" height="14" rx="3" fill="#1d4ed8"/>
+<text x="60.0" y="701.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" font-weight="normal" font-style="normal" text-anchor="start">apps.auths</text>
+<rect x="170" y="689" width="14" height="14" rx="3" fill="#047857"/>
+<text x="190.0" y="701.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" font-weight="normal" font-style="normal" text-anchor="start">apps.blog</text>
+<rect x="300" y="688" width="24" height="16" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="0.8"/>
+<text x="312.0" y="700.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#b45309" font-weight="bold" font-style="normal" text-anchor="middle">PK</text>
+<text x="330.0" y="701.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" font-weight="normal" font-style="normal" text-anchor="start">primary key</text>
+<rect x="424.6" y="688" width="24" height="16" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="0.8"/>
+<text x="436.6" y="700.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#6d28d9" font-weight="bold" font-style="normal" text-anchor="middle">FK</text>
+<text x="454.6" y="701.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" font-weight="normal" font-style="normal" text-anchor="start">foreign key</text>
+<rect x="549.2" y="688" width="24" height="16" rx="4" fill="#cffafe" stroke="#0e7490" stroke-width="0.8"/>
+<text x="561.2" y="700.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#0e7490" font-weight="bold" font-style="normal" text-anchor="middle">UK</text>
+<text x="579.2" y="701.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" font-weight="normal" font-style="normal" text-anchor="start">unique</text>
+<rect x="640.8000000000001" y="688" width="30" height="16" rx="4" fill="#ffe4e6" stroke="#be123c" stroke-width="0.8"/>
+<text x="655.8" y="700.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#be123c" font-weight="bold" font-style="normal" text-anchor="middle">M2M</text>
+<text x="676.8" y="701.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" font-weight="normal" font-style="normal" text-anchor="start">many-to-many</text>
+<text x="778.0" y="701.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151" font-weight="normal" font-style="normal" text-anchor="start">Cardinality: 1 = exactly one, 0..1 = optional, 0..N = zero or many</text>
+<text x="40.0" y="32.0" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#111827" font-weight="bold" font-style="normal" text-anchor="start">Blog API - entity-relationship diagram</text>
+<text x="40.0" y="52.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" font-weight="normal" font-style="normal" text-anchor="start">AUTH_USER_MODEL = auths.User; every table also has an auto-increment bigint primary key.</text>
+</svg>
