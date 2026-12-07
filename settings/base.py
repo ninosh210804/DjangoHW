@@ -20,7 +20,7 @@ SECRET_KEY = conf.SECRET_KEY
 ALLOWED_HOSTS = conf.ALLOWED_HOSTS
 DEBUG = False  # overridden in settings.env.local
 
-INSTALLED_APPS = [
+DJANGO_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -28,6 +28,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 ]
+
+LOCAL_APPS = [
+    'apps.auths',
+]
+
+INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -58,6 +64,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'settings.wsgi.application'
 ASGI_APPLICATION = 'settings.asgi.application'
+
+# Must be set before the first migration. The label is the app label
+# (last segment of the app name), not the dotted path.
+AUTH_USER_MODEL = 'auths.User'
 
 # DATABASES is defined per environment (settings.env.local / .prod).
 
