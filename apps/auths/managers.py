@@ -20,6 +20,10 @@ class UserManager(BaseUserManager):
         """Strip the email and lowercase it (not only the domain part)."""
         return super().normalize_email(email).lower()
 
+    def get_by_natural_key(self, username: str | None) -> 'User':
+        """Look the user up by a normalized email (case-insensitive login)."""
+        return super().get_by_natural_key(self.normalize_email(username))
+
     def _create_user(
         self,
         email: str,

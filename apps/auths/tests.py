@@ -1,6 +1,14 @@
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.test import APITestCase
+from rest_framework.views import APIView
+
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.urls import URLPattern, include, path, reverse
 
 from apps.auths.constants import (
     EMAIL_REQUIRED_ERROR,
@@ -55,6 +63,11 @@ class UserModelTests(TestCase):
             self.client.login(email=NORMALIZED_EMAIL, password=PASSWORD)
         )
 
+    def test_login_email_is_case_insensitive(self) -> None:
+        User.objects.create_user(EMAIL, PASSWORD, **NAMES)
+
+        self.assertTrue(self.client.login(email=EMAIL, password=PASSWORD))
+
     def test_model_form_normalizes_email(self) -> None:
         form = UserCreationForm(
             data={
@@ -103,3 +116,99 @@ class CreateSuperuserTests(TestCase):
             User.objects.create_superuser(
                 EMAIL, PASSWORD, is_superuser=False, **NAMES
             )
+
+
+class ProtectedView(APIView):
+    """Test-only endpoint that requires a valid JWT access token."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        return Response({'email': request.user.email})
+
+
+# The test module doubles as a URLconf for the protected endpoint.
+urlpatterns: list[URLPattern] = [
+    path('api/auth/', include('apps.auths.urls')),
+    path('protected/', ProtectedView.as_view(), name='protected'),
+]
+
+
+@override_settings(ROOT_URLCONF=__name__)
+class JWTAuthenticationTests(APITestCase):
+    def setUp(self) -> None:
+        self.user = User.objects.create_user(EMAIL, PASSWORD, **NAMES)
+        self.token_url = reverse('auths:token_obtain_pair')
+
+    def obtain_tokens(self) -> dict[str, str]:
+        response = self.client.post(
+            self.token_url, {'email': EMAIL, 'password': PASSWORD}
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        return response.json()
+
+    def test_obtain_token_pair_with_email_and_password(self) -> None:
+        tokens = self.obtain_tokens()
+
+        self.assertEqual(set(tokens), {'access', 'refresh'})
+
+    def test_wrong_password_is_rejected(self) -> None:
+        response = self.client.post(
+            self.token_url, {'email': EMAIL, 'password': 'wrong'}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_inactive_user_is_rejected(self) -> None:
+        self.user.is_active = False
+        self.user.save()
+
+        response = self.client.post(
+            self.token_url, {'email': EMAIL, 'password': PASSWORD}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_protected_endpoint_requires_token(self) -> None:
+        response = self.client.get(reverse('protected'))
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_access_token_authenticates_requests(self) -> None:
+        access = self.obtain_tokens()['access']
+
+        response = self.client.get(
+            reverse('protected'), HTTP_AUTHORIZATION=f'Bearer {access}'
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json(), {'email': NORMALIZED_EMAIL})
+
+    def test_refresh_token_cannot_authenticate_requests(self) -> None:
+        refresh = self.obtain_tokens()['refresh']
+
+        response = self.client.get(
+            reverse('protected'), HTTP_AUTHORIZATION=f'Bearer {refresh}'
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_refresh_returns_new_access_token(self) -> None:
+        refresh = self.obtain_tokens()['refresh']
+
+        response = self.client.post(
+            reverse('auths:token_refresh'), {'refresh': refresh}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.json())
+
+    def test_verify_accepts_valid_and_rejects_invalid_token(self) -> None:
+        access = self.obtain_tokens()['access']
+        verify_url = reverse('auths:token_verify')
+
+        valid = self.client.post(verify_url, {'token': access})
+        invalid = self.client.post(verify_url, {'token': 'not-a-token'})
+
+        self.assertEqual(valid.status_code, status.HTTP_200_OK)
+        self.assertEqual(invalid.status_code, status.HTTP_401_UNAUTHORIZED)
