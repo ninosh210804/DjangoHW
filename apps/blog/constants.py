@@ -90,4 +90,6 @@ TOP_AUTHORS_LIMIT = 5
 PERCENT_TOTAL = 100
 CHART_HEIGHT = 320  # px
 CHART_BAR_RADIUS = 6  # px
+# Unfold draws bars at most 4 px wide by default, which looks like lines.
+CHART_BAR_MAX_THICKNESS = 40  # px
 UNCATEGORIZED_LABEL = 'No category'

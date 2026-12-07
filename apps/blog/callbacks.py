@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.utils.http import urlencode
 
 from apps.blog.constants import (
+    CHART_BAR_MAX_THICKNESS,
     CHART_BAR_RADIUS,
     CHART_HEIGHT,
     PERCENT_TOTAL,
@@ -146,6 +147,7 @@ def dashboard_callback(
                     'data': [number for _, number in per_category],
                     'backgroundColor': 'var(--color-primary-600)',
                     'borderRadius': CHART_BAR_RADIUS,
+                    'maxBarThickness': CHART_BAR_MAX_THICKNESS,
                 }
             ],
         }

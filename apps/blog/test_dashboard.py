@@ -7,7 +7,11 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from apps.blog import callbacks
-from apps.blog.constants import TOP_AUTHORS_LIMIT, UNCATEGORIZED_LABEL
+from apps.blog.constants import (
+    CHART_BAR_MAX_THICKNESS,
+    TOP_AUTHORS_LIMIT,
+    UNCATEGORIZED_LABEL,
+)
 from apps.blog.factories import (
     create_category,
     create_comment,
@@ -114,6 +118,13 @@ class DashboardCallbackTests(TestCase):
         data = json.loads(self.run_callback()['posts_chart'])
 
         self.assertEqual(data['labels'], ['Big', 'Small'])
+
+    def test_chart_bars_are_wide_enough_to_read(self) -> None:
+        create_post(category=create_category('News'))
+
+        dataset = json.loads(self.run_callback()['posts_chart'])['datasets'][0]
+
+        self.assertEqual(dataset['maxBarThickness'], CHART_BAR_MAX_THICKNESS)
 
     def test_chart_is_empty_on_empty_database(self) -> None:
         data = json.loads(self.run_callback()['posts_chart'])
