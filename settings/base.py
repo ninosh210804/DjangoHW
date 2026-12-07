@@ -31,6 +31,7 @@ DJANGO_APPS = [
 
 LOCAL_APPS = [
     'apps.auths',
+    'apps.blog',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + LOCAL_APPS
