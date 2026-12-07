@@ -21,6 +21,14 @@ SECRET_KEY = conf.SECRET_KEY
 ALLOWED_HOSTS = conf.ALLOWED_HOSTS
 DEBUG = False  # overridden in settings.env.local
 
+# Unfold must be listed above django.contrib.admin, otherwise its templates
+# and styles are not applied.
+UNFOLD_APPS = [
+    'unfold',
+    'unfold.contrib.filters',
+    'unfold.contrib.forms',
+]
+
 DJANGO_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -39,7 +47,7 @@ LOCAL_APPS = [
     'apps.blog',
 ]
 
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+INSTALLED_APPS = UNFOLD_APPS + DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
