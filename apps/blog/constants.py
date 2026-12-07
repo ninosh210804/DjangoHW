@@ -81,3 +81,7 @@ SEED_NO_PUBLISHED_POSTS_ERROR = (
 CATEGORY_SECTION_POSTS_LIMIT = 10
 # Characters of a comment body shown in the admin list (with the ellipsis).
 COMMENT_BODY_PREVIEW_LENGTH = 60
+# Comments shown when a post row is expanded in the admin list.
+POST_SECTION_COMMENTS_LIMIT = 10
+# Comments per page in the inline on the post edit page.
+POST_COMMENTS_INLINE_PER_PAGE = 10

@@ -10,6 +10,11 @@ from pathlib import Path
 
 from django.urls import reverse_lazy
 
+from apps.blog.callbacks import (
+    posts_all_link,
+    posts_drafts_link,
+    posts_published_link,
+)
 from settings import conf
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -205,6 +210,17 @@ UNFOLD = {
         'search_models': True,
         'show_history': True,
     },
+    # Tabs above the post list: All / Published / Drafts.
+    'TABS': [
+        {
+            'models': ['blog.post'],
+            'items': [
+                {'title': 'All', 'link': posts_all_link},
+                {'title': 'Published', 'link': posts_published_link},
+                {'title': 'Drafts', 'link': posts_drafts_link},
+            ],
+        },
+    ],
     'SIDEBAR': {
         'show_search': False,
         'show_all_applications': False,
