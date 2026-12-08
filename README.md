@@ -24,19 +24,23 @@ manage.py
 requirements/        base.txt, dev.txt, prod.txt
 logs/                log files (ignored by git)
 apps/
-    auths/           custom user model, JWT authentication
-    blog/            posts, comments, categories, tags, admin,
-                     seed command, 50 ORM queries (queries.py)
+    auths/           custom user model, JWT, register/login/profile API
+    blog/            posts, comments, categories, tags, REST API, admin,
+                     seed command, 50 ORM queries (queries.py),
+                     Celery task (tasks.py)
+    common/          code shared by the apps (mixins, safe cache)
 settings/            Django project package and configuration root
     .env             secrets (never committed, see .env.example)
     conf.py          reads .env via python-decouple
     base.py          shared settings
+    celery.py        the Celery app (queue: Redis)
     urls.py  wsgi.py  asgi.py
     env/
         local.py     DEBUG=True, SQLite
         prod.py      DEBUG=False, PostgreSQL
 templates/           admin/index.html (dashboard page)
-docs/                ERD (erd.svg, erd.mmd), screenshots/
+docs/                ERD (erd.svg, erd.mmd), screenshots/,
+                     blog-api.postman_collection.json
 ```
 
 Load order: `manage.py` → `settings/env/local.py` → `settings/base.py` →
@@ -54,7 +58,11 @@ python manage.py seed                    # optional: fake data, see Seeding
 python manage.py queries                 # optional: the ORM queries, see Queries
 python manage.py createsuperuser         # asks for email, names, password
 python manage.py runserver               # admin: http://127.0.0.1:8000/admin/
+celery -A settings worker --loglevel=info   # emails (needs Redis)
 ```
+
+The API is described in [API](#api); Redis and the Celery worker in
+[Redis and Celery](#redis-and-celery).
 
 ### Environment variables
 
@@ -245,20 +253,152 @@ Every read query makes exactly 1 SQL query. Queries 46 and 47 make 2 and
 query 45 makes 1 however many rows there are. The tests in
 `apps/blog/test_queries_*.py` check the results and the number of queries.
 
-## Authentication
+## API
 
-| Method | Endpoint | Body |
-| --- | --- | --- |
-| POST | `/api/auths/v1/users/register` | `{"email": "...", "password": "...", "first_name": "...", "last_name": "..."}` |
-| POST | `/api/auths/v1/users/login` | `{"email": "...", "password": "..."}` |
-| POST | `/api/auths/v1/token/refresh` | `{"refresh": "..."}` |
-| GET, PATCH | `/api/auths/v1/users/me` | PATCH: `{"first_name": "...", "last_name": "..."}` |
+Every URL starts with `/api/auths/v1/` or `/api/blog/v1/` and has no `/` at
+the end. The examples use `http://127.0.0.1:8000` (`python manage.py
+runserver`). All requests and answers are JSON. A ready Postman collection
+with every endpoint is in
+[`docs/blog-api.postman_collection.json`](docs/blog-api.postman_collection.json)
+(import it, then run *Register* and *Login*: the tokens are saved for the
+other requests).
 
-Login answers with the user in the body and the tokens in the response
-headers `X-Access-Token` and `X-Refresh-Token`. Send the access token in every
-request as `Authorization: Bearer <access>`. It lives 15 minutes; `token/refresh`
-takes the refresh token (1 day) and answers with a new access token in the
-`X-Access-Token` header.
+### How to get a token
+
+1. Register (once):
+
+   ```bash
+   curl -X POST http://127.0.0.1:8000/api/auths/v1/users/register \
+     -H 'Content-Type: application/json' \
+     -d '{"email": "emily@example.com", "password": "Str0ng-pass-123", "first_name": "Emily", "last_name": "Johnson"}'
+   ```
+
+2. Log in. The user is in the body, the tokens are in the **response
+   headers** `X-Access-Token` and `X-Refresh-Token` (`-i` shows headers):
+
+   ```bash
+   curl -i -X POST http://127.0.0.1:8000/api/auths/v1/users/login \
+     -H 'Content-Type: application/json' \
+     -d '{"email": "emily@example.com", "password": "Str0ng-pass-123"}'
+   ```
+
+3. Send the access token in every request that needs a login:
+
+   ```bash
+   curl http://127.0.0.1:8000/api/auths/v1/users/me \
+     -H 'Authorization: Bearer <access token>'
+   ```
+
+4. The access token lives 15 minutes, the refresh token 1 day. A new access
+   token comes in the `X-Access-Token` header (the body has no tokens):
+
+   ```bash
+   curl -i -X POST http://127.0.0.1:8000/api/auths/v1/token/refresh \
+     -H 'Content-Type: application/json' \
+     -d '{"refresh": "<refresh token>"}'
+   ```
+
+Seeded users (`python manage.py seed`) log in with the email from the seed
+output and the password `seed-password-123`.
+
+### Endpoints
+
+| Method | URL | Who | Answer |
+| --- | --- | --- | --- |
+| POST | `/api/auths/v1/users/register` | everyone | 201, the new user |
+| POST | `/api/auths/v1/users/login` | everyone | 200, user + tokens in headers |
+| POST | `/api/auths/v1/token/refresh` | everyone | 200, new access token in a header |
+| GET | `/api/auths/v1/users/me` | logged in | 200, own profile |
+| PATCH | `/api/auths/v1/users/me` | logged in | 200, `first_name` / `last_name` only |
+| GET | `/api/blog/v1/categories` | everyone | 200, all categories A→Z (cached) |
+| GET | `/api/blog/v1/tags` | everyone | 200, all tags A→Z (cached) |
+| GET | `/api/blog/v1/posts` | everyone | 200, published posts, 10 per page |
+| GET | `/api/blog/v1/posts/<id>` | everyone | 200, one post (a draft: only its author) |
+| POST | `/api/blog/v1/posts` | logged in | 201, the new post |
+| PATCH | `/api/blog/v1/posts/<id>` | the author | 200, the changed post |
+| DELETE | `/api/blog/v1/posts/<id>` | the author or staff | 204 |
+| GET | `/api/blog/v1/posts/<id>/comments` | everyone | 200, oldest first |
+| POST | `/api/blog/v1/posts/<id>/comments` | logged in | 201, the new comment |
+
+Rules that are the same everywhere:
+
+- **Status codes:** 200, 201, 204, 400 (wrong data), 401 (no, broken or old
+  token), 403 (not allowed), 404 (not found). No endpoint answers 500: a
+  wrong id such as `/posts/abc` is 404.
+- **Posts list:** `?page=2` for the next 10 posts; `?category=<slug>` keeps one
+  category (an unknown slug gives an empty list). Each post has its `author`,
+  `category` (or `null`) and `tags` as objects and `comments_count`.
+- **Dates** look like `2026-05-14T09:31:00Z`.
+- **Drafts** are seen only by their author. For everybody else (staff too) a
+  draft, its comments and its URL do not exist: 404.
+- **New post:** send `title`, `body` and, if you like, `status` (`draft` is
+  the default, or `published`), `category` (id) and `tags` (ids). The author
+  is you and the `slug` is made from the title (`my-post`, `my-post-2`, ...);
+  it never changes later.
+- **Comments:** send only `body`. Only published posts have comments.
+- **Registration:** the email is saved in lowercase and must be new; the
+  password must pass `AUTH_PASSWORD_VALIDATORS`. A wrong email, a wrong
+  password and an inactive user all get the same login error: `Invalid email
+  or password.`
+
+## Redis and Celery
+
+Redis keeps the cache and is the queue of Celery. The project needs it for
+two things only; the tests need no Redis.
+
+**Start Redis** (any one of these) and check it:
+
+```bash
+docker run -d --name blog-redis -p 6379:6379 redis:7   # or: brew install redis && brew services start redis
+redis-cli ping                                         # PONG
+```
+
+The address is `BLOG_REDIS_URL` (default `redis://localhost:6379/0`). If port
+6379 is taken by another Redis, publish another port (`-p 6390:6379`) and set
+`BLOG_REDIS_URL=redis://localhost:6390/0` in `settings/.env`. Projects that
+share one Redis should use different database numbers (the `/0` at the end,
+for example `/5`); the Celery queue of this project is called `blog`, so a
+worker of another project does not take its tasks.
+
+**Cache.** The lists of categories and tags are read from Redis first and from
+the database only when they are not there; they are kept for 10 minutes. The
+keys are `categories` and `tags`, and Django stores them with a prefix:
+
+```bash
+redis-cli keys '*'              # 1) ":1:categories"  2) ":1:tags"
+redis-cli del :1:categories     # forget the categories now
+```
+
+A new category added in the admin shows up in the API within 10 minutes (or
+right away after `del`). If Redis is down the lists are read from the
+database and a warning is logged.
+
+**Celery worker.** A new comment sends an email to the author of the post.
+The comment endpoint only puts the task `send_new_comment_email(comment_id)`
+into the queue and answers 201; the worker sends the email. No email is sent
+for a comment on your own post. Start the worker in its own terminal, next to
+`runserver`:
+
+```bash
+celery -A settings worker --loglevel=info    # on Windows add: --pool=solo
+```
+
+There is no real mail server: locally the email backend prints the email to
+the console, so the email appears **in the worker terminal**. The sender is
+the fake `noreply@blog.local`. To see it: log in as one user, comment on a
+post of another user, and watch the worker.
+
+If Redis is down the comment is still saved (and the endpoint answers 201), the
+error is logged and no email is sent.
+
+With Redis running and an empty database everything starts with:
+
+```bash
+python manage.py migrate
+python manage.py seed
+python manage.py runserver
+celery -A settings worker --loglevel=info    # in another terminal
+```
 
 ## Development
 
