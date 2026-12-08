@@ -106,6 +106,10 @@ UNCATEGORIZED_LABEL = 'No category'
 POSTS_PER_PAGE = 10
 NEWEST_POSTS_LIMIT = 5
 TOP_AUTHORS_COUNT = 5  # users shown by query 33
+PUBLISHED_FEED_SIZE = 50  # posts of query 45
+NEWEST_POSTS_WITH_TAGS_SIZE = 20  # posts of query 46
+FEED_SEPARATOR = ' | '  # "title | author email | category name"
+TAGS_SEPARATOR = ', '  # "title: tag1, tag2"
 # Newest first; the id breaks ties so that pages never overlap.
 NEWEST_FIRST = ('-created_at', '-id')
 

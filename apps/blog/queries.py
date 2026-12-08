@@ -15,6 +15,7 @@ from django.db.models import (
     F,
     Max,
     Min,
+    Prefetch,
     Q,
     QuerySet,
     Value,
@@ -28,14 +29,18 @@ from apps.auths.models import User
 from apps.blog.constants import (
     AVERAGE_DIGITS,
     EDITED_AFTER,
+    FEED_SEPARATOR,
     NEWEST_FIRST,
     NEWEST_POSTS_LIMIT,
+    NEWEST_POSTS_WITH_TAGS_SIZE,
     POPULARITY_HOT,
     POPULARITY_HOT_COMMENTS,
     POPULARITY_NORMAL,
     POPULARITY_NORMAL_COMMENTS,
     POPULARITY_QUIET,
     POSTS_PER_PAGE,
+    PUBLISHED_FEED_SIZE,
+    TAGS_SEPARATOR,
     TOP_AUTHORS_COUNT,
     UNCATEGORIZED_NAME,
 )
@@ -468,6 +473,71 @@ def delete_inactive_users_comments() -> int:
     return deleted.get(Comment._meta.label, 0)
 
 
+# --- Level 10: select_related and prefetch_related --------------------------
+
+
+def published_feed() -> list[str]:
+    """The newest published posts as "title | author email | category".
+
+    ``select_related`` joins the author and the category into the same SQL
+    query, so reading them for each post sends no more queries (no N+1).
+    """
+    posts = (
+        Post.objects.filter(status=Post.Status.PUBLISHED)
+        .select_related('author', 'category')
+        .order_by(*NEWEST_FIRST)[:PUBLISHED_FEED_SIZE]
+    )
+    return [
+        FEED_SEPARATOR.join(
+            (
+                post.title,
+                post.author.email,
+                post.category.name if post.category else UNCATEGORIZED_NAME,
+            )
+        )
+        for post in posts
+    ]
+
+
+def newest_posts_with_tags() -> list[str]:
+    """The newest posts as "title: tag1, tag2" in 2 SQL queries.
+
+    ``prefetch_related`` loads the tags of all posts with one extra query.
+    The tags are sorted inside the ``Prefetch``: ``post.tags.order_by()``
+    would send a new query for every post.
+    """
+    posts = Post.objects.prefetch_related(
+        Prefetch('tags', queryset=Tag.objects.order_by('name'))
+    ).order_by(*NEWEST_FIRST)[:NEWEST_POSTS_WITH_TAGS_SIZE]
+    return [
+        f'{post.title}: '
+        f'{TAGS_SEPARATOR.join(tag.name for tag in post.tags.all())}'
+        for post in posts
+    ]
+
+
+def categories_with_published_posts() -> dict[str, list[str]]:
+    """{category name: titles of its published posts, newest first}.
+
+    Only published posts are loaded, because the filter is inside the
+    ``Prefetch`` (``to_attr`` keeps the result in ``published_posts``).
+    Categories without published posts get an empty list. 2 SQL queries.
+    """
+    categories = Category.objects.order_by('name').prefetch_related(
+        Prefetch(
+            'posts',
+            queryset=Post.objects.filter(
+                status=Post.Status.PUBLISHED
+            ).order_by(*NEWEST_FIRST),
+            to_attr='published_posts',
+        )
+    )
+    return {
+        category.name: [post.title for post in category.published_posts]
+        for category in categories
+    }
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -513,4 +583,7 @@ QUERIES: dict[int, Any] = {
     42: tag_category_posts,
     43: merge_categories,
     44: delete_inactive_users_comments,
+    45: published_feed,
+    46: newest_posts_with_tags,
+    47: categories_with_published_posts,
 }
