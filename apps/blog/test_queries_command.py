@@ -85,6 +85,28 @@ class OutputFormatTests(TestCase):
         self.assertEqual(len(shown), QUERIES_PREVIEW_ROWS)
         self.assertEqual(lines[-1], f'  ({total} rows)')
 
+    def test_dict_result_is_printed_one_key_per_line(self) -> None:
+        def stats() -> dict[str, int]:
+            return {'total': 3, 'published': 2}
+
+        with mock.patch.object(command_module, 'QUERIES', {1: stats}):
+            lines = run_command(number=1).splitlines()
+
+        self.assertEqual(
+            lines[1:], ['  total: 3', '  published: 2', '  (2 keys)']
+        )
+
+    def test_list_of_dicts_is_printed_one_dict_per_row(self) -> None:
+        def per_status() -> list[dict[str, object]]:
+            return [{'status': 'draft', 'count': 3}]
+
+        with mock.patch.object(command_module, 'QUERIES', {1: per_status}):
+            lines = run_command(number=1).splitlines()
+
+        self.assertEqual(
+            lines[1:], ["  {'status': 'draft', 'count': 3}", '  (1 row)']
+        )
+
     def test_empty_queryset(self) -> None:
         output = run_command(number=1)
 

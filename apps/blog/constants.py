@@ -110,6 +110,8 @@ NEWEST_FIRST = ('-created_at', '-id')
 
 UNCATEGORIZED_NAME = 'Uncategorized'  # shown for posts without a category
 
+AVERAGE_DIGITS = 2  # digits after the point in the average of query 30
+
 # A post counts as edited when updated_at is later than this after created_at.
 EDITED_AFTER = timedelta(hours=1)
 

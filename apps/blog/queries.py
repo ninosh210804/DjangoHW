@@ -7,12 +7,13 @@ returns a lazy ``QuerySet`` or a plain value; the database does the work.
 from datetime import date, timedelta
 from typing import Any
 
-from django.db.models import F, Q, QuerySet, Value
+from django.db.models import Avg, Count, F, Max, Min, Q, QuerySet, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.auths.models import User
 from apps.blog.constants import (
+    AVERAGE_DIGITS,
     EDITED_AFTER,
     NEWEST_FIRST,
     NEWEST_POSTS_LIMIT,
@@ -229,6 +230,37 @@ def published_posts_overview() -> list[dict[str, Any]]:
     return list(posts)
 
 
+# --- Level 6: aggregate -----------------------------------------------------
+
+
+def posts_stats() -> dict[str, Any]:
+    """Number of posts (all, published, drafts) and the first/last post date.
+
+    One ``aggregate()`` call is one SQL query, however many values it makes.
+    """
+    return Post.objects.aggregate(
+        total=Count('id'),
+        published=Count('id', filter=Q(status=Post.Status.PUBLISHED)),
+        drafts=Count('id', filter=Q(status=Post.Status.DRAFT)),
+        first_post_at=Min('created_at'),
+        last_post_at=Max('created_at'),
+    )
+
+
+def average_comments_per_post() -> float:
+    """Average number of comments of a published post (0 comments count).
+
+    First every post gets its number of comments (``annotate``), then the
+    database averages those numbers; both steps are one SQL query.
+    """
+    result = (
+        Post.objects.filter(status=Post.Status.PUBLISHED)
+        .annotate(comment_count=Count('comments'))
+        .aggregate(average=Avg('comment_count', default=0.0))
+    )
+    return round(result['average'], AVERAGE_DIGITS)
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -258,4 +290,6 @@ QUERIES: dict[int, Any] = {
     26: comments_before_post,
     27: published_authors_emails,
     28: published_posts_overview,
+    29: posts_stats,
+    30: average_comments_per_post,
 }

@@ -197,14 +197,16 @@ class Command(BaseCommand):
         """Print a value, or the first rows and the number of rows."""
         if isinstance(result, dict):
             rows = [f'{key}: {value}' for key, value in result.items()]
+            unit = ('key', 'keys')
         elif isinstance(result, list):
             rows = [format_value(row, annotations) for row in result]
+            unit = ('row', 'rows')
         else:
             self._write_row(format_value(result, annotations))
             return
         for row in rows[:QUERIES_PREVIEW_ROWS]:
             self._write_row(row)
-        self._write_row(f'({count_label(len(rows), "row", "rows")})')
+        self._write_row(f'({count_label(len(rows), *unit)})')
 
     def _write_row(self, text: str) -> None:
         self.stdout.write(f'  {shorten(text, QUERIES_ROW_WIDTH)}')
