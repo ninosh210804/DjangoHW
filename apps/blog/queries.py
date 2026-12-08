@@ -7,7 +7,8 @@ returns a lazy ``QuerySet`` or a plain value; the database does the work.
 from datetime import date, timedelta
 from typing import Any
 
-from django.db.models import F, Q, QuerySet
+from django.db.models import F, Q, QuerySet, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.auths.models import User
@@ -16,6 +17,7 @@ from apps.blog.constants import (
     NEWEST_FIRST,
     NEWEST_POSTS_LIMIT,
     POSTS_PER_PAGE,
+    UNCATEGORIZED_NAME,
 )
 from apps.blog.models import Category, Comment, Post
 
@@ -193,6 +195,40 @@ def comments_before_post() -> QuerySet[Comment]:
     return Comment.objects.filter(created_at__lt=F('post__created_at'))
 
 
+# --- Level 5: values and values_list ----------------------------------------
+
+
+def published_authors_emails() -> list[str]:
+    """Emails of the authors of published posts: unique, sorted A -> Z."""
+    emails = (
+        User.objects.filter(posts__status=Post.Status.PUBLISHED)
+        .values_list('email', flat=True)
+        .distinct()
+        .order_by('email')
+    )
+    return list(emails)
+
+
+def published_posts_overview() -> list[dict[str, Any]]:
+    """For each published post: ``title``, ``author_email``, category name.
+
+    A post without a category gets "Uncategorized" (``Coalesce`` takes the
+    first value that is not NULL).
+    """
+    posts = (
+        Post.objects.filter(status=Post.Status.PUBLISHED)
+        .order_by(*NEWEST_FIRST)
+        .values(
+            'title',
+            author_email=F('author__email'),
+            category_name=Coalesce(
+                'category__name', Value(UNCATEGORIZED_NAME)
+            ),
+        )
+    )
+    return list(posts)
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -220,4 +256,6 @@ QUERIES: dict[int, Any] = {
     24: edited_posts,
     25: comments_by_post_author,
     26: comments_before_post,
+    27: published_authors_emails,
+    28: published_posts_overview,
 }

@@ -108,12 +108,14 @@ NEWEST_POSTS_LIMIT = 5
 # Newest first; the id breaks ties so that pages never overlap.
 NEWEST_FIRST = ('-created_at', '-id')
 
+UNCATEGORIZED_NAME = 'Uncategorized'  # shown for posts without a category
+
 # A post counts as edited when updated_at is later than this after created_at.
 EDITED_AFTER = timedelta(hours=1)
 
 # The command: rows shown for a list, width of a printed row.
 QUERIES_PREVIEW_ROWS = 5
-QUERIES_ROW_WIDTH = 100
+QUERIES_ROW_WIDTH = 160
 # Queries 40-44 change the data, so only --number runs them.
 MUTATING_QUERY_NUMBERS = frozenset(range(40, 45))
 UNKNOWN_QUERY_ERROR = 'There is no query #{number}. Choose from {numbers}.'
