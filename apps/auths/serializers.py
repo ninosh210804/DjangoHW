@@ -20,6 +20,14 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = USER_FIELDS
 
 
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+    """Change the own profile: only the names. Any other field is ignored."""
+
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name')
+
+
 class RegisterSerializer(serializers.ModelSerializer):
     """Create a user. The password goes in and never comes out."""
 

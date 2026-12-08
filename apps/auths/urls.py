@@ -1,8 +1,8 @@
 from rest_framework.routers import SimpleRouter
 
-from django.urls import URLPattern, URLResolver
+from django.urls import URLPattern, URLResolver, path
 
-from apps.auths.views import UserViewSet
+from apps.auths.views import RefreshTokenView, UserViewSet
 
 app_name = 'auths'
 
@@ -10,4 +10,7 @@ app_name = 'auths'
 router = SimpleRouter(trailing_slash=False)
 router.register('users', UserViewSet, basename='user')
 
-urlpatterns: list[URLPattern | URLResolver] = router.urls
+urlpatterns: list[URLPattern | URLResolver] = [
+    *router.urls,
+    path('token/refresh', RefreshTokenView.as_view(), name='token-refresh'),
+]

@@ -251,10 +251,14 @@ query 45 makes 1 however many rows there are. The tests in
 | --- | --- | --- |
 | POST | `/api/auths/v1/users/register` | `{"email": "...", "password": "...", "first_name": "...", "last_name": "..."}` |
 | POST | `/api/auths/v1/users/login` | `{"email": "...", "password": "..."}` |
+| POST | `/api/auths/v1/token/refresh` | `{"refresh": "..."}` |
+| GET, PATCH | `/api/auths/v1/users/me` | PATCH: `{"first_name": "...", "last_name": "..."}` |
 
 Login answers with the user in the body and the tokens in the response
 headers `X-Access-Token` and `X-Refresh-Token`. Send the access token in every
-request as `Authorization: Bearer <access>`.
+request as `Authorization: Bearer <access>`. It lives 15 minutes; `token/refresh`
+takes the refresh token (1 day) and answers with a new access token in the
+`X-Access-Token` header.
 
 ## Development
 

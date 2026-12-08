@@ -4,10 +4,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.auths.constants import ACCESS_TOKEN_HEADER, REFRESH_TOKEN_HEADER
 from apps.auths.serializers import (
     LoginSerializer,
+    ProfileUpdateSerializer,
     RegisterSerializer,
     UserSerializer,
 )
@@ -42,3 +44,31 @@ class UserViewSet(ValidatedDataMixin, viewsets.ViewSet):
                 REFRESH_TOKEN_HEADER: str(refresh),
             },
         )
+
+    @action(detail=False, methods=['get', 'patch'])
+    def me(self, request: Request) -> Response:
+        """GET: the own profile. PATCH: change first_name and last_name."""
+        if request.method == 'PATCH':
+            serializer = self.validated_serializer(
+                ProfileUpdateSerializer,
+                request.data,
+                instance=request.user,
+                partial=True,
+            )
+            serializer.save()
+        return Response(UserSerializer(request.user).data)
+
+
+class RefreshTokenView(TokenRefreshView):
+    """Simple JWT's refresh view, but the new access token is a header.
+
+    The ready view puts the token into the body. The parent ``post()`` does
+    the work, then the token is moved from the body to the header.
+    """
+
+    def post(
+        self, request: Request, *args: object, **kwargs: object
+    ) -> Response:
+        response = super().post(request, *args, **kwargs)
+        response[ACCESS_TOKEN_HEADER] = response.data.pop('access')
+        return response
