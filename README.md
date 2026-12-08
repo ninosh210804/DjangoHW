@@ -249,11 +249,12 @@ query 45 makes 1 however many rows there are. The tests in
 
 | Method | Endpoint | Body |
 | --- | --- | --- |
-| POST | `/api/auth/token/` | `{"email": "...", "password": "..."}` → `access` + `refresh` |
-| POST | `/api/auth/token/refresh/` | `{"refresh": "..."}` → new `access` |
-| POST | `/api/auth/token/verify/` | `{"token": "..."}` |
+| POST | `/api/auths/v1/users/register` | `{"email": "...", "password": "...", "first_name": "...", "last_name": "..."}` |
+| POST | `/api/auths/v1/users/login` | `{"email": "...", "password": "..."}` |
 
-Send the access token as `Authorization: Bearer <access>`.
+Login answers with the user in the body and the tokens in the response
+headers `X-Access-Token` and `X-Refresh-Token`. Send the access token in every
+request as `Authorization: Bearer <access>`.
 
 ## Development
 
