@@ -29,6 +29,7 @@ from apps.blog.constants import (
     QUERIES_ROW_WIDTH,
     SAMPLE_CATEGORIES,
     SAMPLE_DAYS,
+    SAMPLE_MIN_POSTS,
     SAMPLE_MISSING,
     SAMPLE_PAGE,
     SAMPLE_PERIOD_DAYS,
@@ -99,6 +100,7 @@ def sample_arguments() -> dict[int, dict[str, Any]]:
         17: {'category_slug': slugify(CATEGORY_NAMES[0])},
         21: {'first_slug': first_tag, 'second_slug': second_tag},
         22: {'text': title_words[0] if title_words else SAMPLE_MISSING},
+        34: {'min_posts': SAMPLE_MIN_POSTS},
     }
 
 

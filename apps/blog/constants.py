@@ -105,6 +105,7 @@ UNCATEGORIZED_LABEL = 'No category'
 # --- ORM queries (python manage.py queries) -------------------------------
 POSTS_PER_PAGE = 10
 NEWEST_POSTS_LIMIT = 5
+TOP_AUTHORS_COUNT = 5  # users shown by query 33
 # Newest first; the id breaks ties so that pages never overlap.
 NEWEST_FIRST = ('-created_at', '-id')
 
@@ -136,3 +137,4 @@ SAMPLE_PAGE = 2
 SAMPLE_DAYS = 30
 SAMPLE_PERIOD_DAYS = 90  # the date range of query 14: the last 90 days
 SAMPLE_CATEGORIES = 2  # categories whose slugs query 11 looks for
+SAMPLE_MIN_POSTS = 10  # a tag must be used in at least 10 posts (query 34)

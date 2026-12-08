@@ -18,9 +18,10 @@ from apps.blog.constants import (
     NEWEST_FIRST,
     NEWEST_POSTS_LIMIT,
     POSTS_PER_PAGE,
+    TOP_AUTHORS_COUNT,
     UNCATEGORIZED_NAME,
 )
-from apps.blog.models import Category, Comment, Post
+from apps.blog.models import Category, Comment, Post, Tag
 
 # --- Level 1: first queries -------------------------------------------------
 
@@ -261,6 +262,72 @@ def average_comments_per_post() -> float:
     return round(result['average'], AVERAGE_DIGITS)
 
 
+# --- Level 7: annotate ------------------------------------------------------
+
+
+def categories_with_post_count() -> QuerySet[Category]:
+    """Every category with ``post_count``: most posts first, then by name."""
+    return Category.objects.annotate(post_count=Count('posts')).order_by(
+        '-post_count', 'name'
+    )
+
+
+def categories_with_published_count() -> QuerySet[Category]:
+    """Every category with ``published_count``, also those with 0.
+
+    The condition is a ``filter`` argument of ``Count``. A ``filter()``
+    before ``annotate()`` would remove the categories without published posts.
+    """
+    return Category.objects.annotate(
+        published_count=Count(
+            'posts', filter=Q(posts__status=Post.Status.PUBLISHED)
+        )
+    ).order_by('-published_count', 'name')
+
+
+def top_authors() -> QuerySet[User]:
+    """The users with the most published posts, with ``published_count``."""
+    return User.objects.annotate(
+        published_count=Count(
+            'posts', filter=Q(posts__status=Post.Status.PUBLISHED)
+        )
+    ).order_by('-published_count', 'email')[:TOP_AUTHORS_COUNT]
+
+
+def popular_tags(min_posts: int) -> QuerySet[Tag]:
+    """Tags used in at least ``min_posts`` posts, with ``post_count``."""
+    return (
+        Tag.objects.annotate(post_count=Count('posts'))
+        .filter(post_count__gte=min_posts)
+        .order_by('-post_count', 'name')
+    )
+
+
+def posts_per_status() -> list[dict[str, Any]]:
+    """The number of posts of each status: ``{'status': ..., 'count': ...}``.
+
+    ``values('status')`` before ``annotate()`` groups the rows by status.
+    """
+    rows = (
+        Post.objects.values('status')
+        .annotate(count=Count('id'))
+        .order_by('status')
+    )
+    return list(rows)
+
+
+def users_activity() -> QuerySet[User]:
+    """Every user with ``post_count`` and ``comment_count``.
+
+    Two joins to two "many" sides multiply each other (4 posts x 26 comments
+    = 104 rows), so both counts use ``distinct=True``.
+    """
+    return User.objects.annotate(
+        post_count=Count('posts', distinct=True),
+        comment_count=Count('comments', distinct=True),
+    ).order_by('email')
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -292,4 +359,10 @@ QUERIES: dict[int, Any] = {
     28: published_posts_overview,
     29: posts_stats,
     30: average_comments_per_post,
+    31: categories_with_post_count,
+    32: categories_with_published_count,
+    33: top_authors,
+    34: popular_tags,
+    35: posts_per_status,
+    36: users_activity,
 }
