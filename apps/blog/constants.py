@@ -38,6 +38,8 @@ MAX_EDIT_DELAY_DAYS = 30
 SEED_BATCH_SIZE = 500
 SLUG_MAX_LENGTH = 50  # default SlugField length
 SLUG_SUFFIX_START = 2  # my-post, my-post-2, my-post-3, ...
+SLUG_SUFFIX_RESERVE = 6  # room for a suffix like -99999
+SLUG_CREATE_ATTEMPTS = 3  # tries when two posts take one slug at once
 FALLBACK_SLUG = 'post'
 
 CATEGORY_NAMES = [
