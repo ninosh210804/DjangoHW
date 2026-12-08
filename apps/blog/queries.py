@@ -16,7 +16,7 @@ from apps.blog.constants import (
     NEWEST_POSTS_LIMIT,
     POSTS_PER_PAGE,
 )
-from apps.blog.models import Category, Post
+from apps.blog.models import Category, Comment, Post
 
 # --- Level 1: first queries -------------------------------------------------
 
@@ -104,6 +104,57 @@ def posts_between(start: date, end: date) -> QuerySet[Post]:
     return Post.objects.filter(created_at__date__range=(start, end))
 
 
+# --- Level 3: queries across relations --------------------------------------
+
+
+def author_published_posts(email: str) -> QuerySet[Post]:
+    """Published posts of the author with this email (any letter case)."""
+    return Post.objects.filter(
+        author__email__iexact=email, status=Post.Status.PUBLISHED
+    )
+
+
+def posts_with_tag(tag_slug: str) -> QuerySet[Post]:
+    """Posts that have the tag with this slug."""
+    return Post.objects.filter(tags__slug=tag_slug)
+
+
+def comments_in_category(category_slug: str) -> QuerySet[Comment]:
+    """Comments on the posts of the category with this slug."""
+    return Comment.objects.filter(post__category__slug=category_slug)
+
+
+def users_with_published_posts() -> QuerySet[User]:
+    """Users with at least one published post, every user once.
+
+    The join repeats a user once for every published post, so ``distinct()``
+    removes the copies.
+    """
+    return User.objects.filter(posts__status=Post.Status.PUBLISHED).distinct()
+
+
+def posts_without_tags() -> QuerySet[Post]:
+    """Posts that have no tags."""
+    return Post.objects.filter(tags__isnull=True)
+
+
+def users_without_comments() -> QuerySet[User]:
+    """Users who have never written a comment."""
+    return User.objects.filter(comments__isnull=True)
+
+
+def posts_with_both_tags(first_slug: str, second_slug: str) -> QuerySet[Post]:
+    """Posts that have both tags.
+
+    Two ``filter()`` calls make two joins, so each tag is checked on its own.
+    One ``filter(tags__slug__in=[...])`` would mean "one tag or the other",
+    and two conditions in one ``filter()`` would need one tag with two slugs.
+    """
+    return Post.objects.filter(tags__slug=first_slug).filter(
+        tags__slug=second_slug
+    )
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -119,4 +170,11 @@ QUERIES: dict[int, Any] = {
     12: posts_in_month,
     13: posts_last_days,
     14: posts_between,
+    15: author_published_posts,
+    16: posts_with_tag,
+    17: comments_in_category,
+    18: users_with_published_posts,
+    19: posts_without_tags,
+    20: users_without_comments,
+    21: posts_with_both_tags,
 }

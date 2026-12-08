@@ -16,11 +16,12 @@ from django.core.management.base import (
     CommandParser,
 )
 from django.db import connection
-from django.db.models import Model, QuerySet
+from django.db.models import Count, Model, QuerySet
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from django.utils.text import slugify
 
+from apps.auths.models import User
 from apps.blog.constants import (
     CATEGORY_NAMES,
     MUTATING_QUERY_NUMBERS,
@@ -32,11 +33,34 @@ from apps.blog.constants import (
     SAMPLE_PAGE,
     SAMPLE_PERIOD_DAYS,
     SEED_EMAIL_DOMAIN,
+    TAG_NAMES,
     TRANSACTION_STATEMENTS,
     UNKNOWN_QUERY_ERROR,
 )
 from apps.blog.models import Post
 from apps.blog.queries import QUERIES
+
+
+def author_email() -> str:
+    """The email of a user who has published posts."""
+    email = (
+        User.objects.filter(posts__status=Post.Status.PUBLISHED)
+        .values_list('email', flat=True)
+        .first()
+    )
+    return email or SAMPLE_MISSING
+
+
+def tag_slug_pair() -> list[str]:
+    """The slugs of two tags that one post has, so a post is found."""
+    post = (
+        Post.objects.annotate(tag_count=Count('tags'))
+        .filter(tag_count__gte=2)
+        .first()
+    )
+    if post is None:
+        return [slugify(name) for name in TAG_NAMES[:2]]
+    return list(post.tags.values_list('slug', flat=True)[:2])
 
 
 def sample_arguments() -> dict[int, dict[str, Any]]:
@@ -46,16 +70,12 @@ def sample_arguments() -> dict[int, dict[str, Any]]:
     give a result that is not empty. Slugs come from the seed lists and the
     rest is taken from the database.
     """
-    post_slug = (
-        Post.objects.order_by('-created_at')
-        .values_list('slug', flat=True)
-        .first()
-    )
     newest = Post.objects.order_by('-created_at').first()
     title_words = newest.title.split() if newest else []
     today = timezone.localdate()
+    first_tag, second_tag = tag_slug_pair()
     return {
-        4: {'slug': post_slug or SAMPLE_MISSING},
+        4: {'slug': newest.slug if newest else SAMPLE_MISSING},
         7: {'page': SAMPLE_PAGE},
         8: {'word': title_words[0] if title_words else SAMPLE_MISSING},
         9: {'domain': SEED_EMAIL_DOMAIN},
@@ -74,6 +94,10 @@ def sample_arguments() -> dict[int, dict[str, Any]]:
             'start': today - timedelta(days=SAMPLE_PERIOD_DAYS),
             'end': today,
         },
+        15: {'email': author_email()},
+        16: {'tag_slug': slugify(TAG_NAMES[0])},
+        17: {'category_slug': slugify(CATEGORY_NAMES[0])},
+        21: {'first_slug': first_tag, 'second_slug': second_tag},
     }
 
 
