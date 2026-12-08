@@ -10,6 +10,10 @@ from apps.auths.models import User
 from apps.blog.models import Category, Comment, Post, Tag
 
 PASSWORD = 'S3cret-pass!'
+# Tests keep the cache in memory: they do not need a running Redis.
+LOCAL_CACHES = {
+    'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+}
 _counter = count(1)
 
 

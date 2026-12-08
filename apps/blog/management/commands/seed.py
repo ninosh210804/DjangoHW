@@ -22,7 +22,6 @@ from apps.blog.constants import (
     DEFAULT_POSTS,
     DEFAULT_USERS,
     EDITED_POST_RATIO,
-    FALLBACK_SLUG,
     INACTIVE_USER_RATIO,
     MAX_BODY_PARAGRAPHS,
     MAX_COMMENT_SENTENCES,
@@ -40,31 +39,13 @@ from apps.blog.constants import (
     SEED_NO_USERS_ERROR,
     SEED_PASSWORD,
     SEED_PERIOD_DAYS,
-    SLUG_MAX_LENGTH,
     SLUG_SUFFIX_START,
     STAFF_USER_RATIO,
     TAG_NAMES,
     TITLE_WORDS,
 )
 from apps.blog.models import Category, Comment, Post, Tag
-
-
-def build_unique_slug(text: str, used_slugs: set[str]) -> str:
-    """Return a slug for ``text`` that is not in ``used_slugs``.
-
-    Duplicates get a numeric suffix (my-post, my-post-2, ...). The slug is
-    cut so that it always fits into ``SLUG_MAX_LENGTH``. The result is added
-    to ``used_slugs``.
-    """
-    base = slugify(text)[:SLUG_MAX_LENGTH].strip('-') or FALLBACK_SLUG
-    slug = base
-    number = SLUG_SUFFIX_START
-    while slug in used_slugs:
-        suffix = f'-{number}'
-        slug = f'{base[: SLUG_MAX_LENGTH - len(suffix)]}{suffix}'
-        number += 1
-    used_slugs.add(slug)
-    return slug
+from apps.blog.slugs import build_unique_slug
 
 
 def count_by_ratio(total: int, ratio: float) -> int:

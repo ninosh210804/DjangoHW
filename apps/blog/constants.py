@@ -38,6 +38,8 @@ MAX_EDIT_DELAY_DAYS = 30
 SEED_BATCH_SIZE = 500
 SLUG_MAX_LENGTH = 50  # default SlugField length
 SLUG_SUFFIX_START = 2  # my-post, my-post-2, my-post-3, ...
+SLUG_SUFFIX_RESERVE = 6  # room for a suffix like -99999
+SLUG_CREATE_ATTEMPTS = 3  # tries when two posts take one slug at once
 FALLBACK_SLUG = 'post'
 
 CATEGORY_NAMES = [
@@ -104,6 +106,17 @@ UNCATEGORIZED_LABEL = 'No category'
 
 # --- ORM queries (python manage.py queries) -------------------------------
 POSTS_PER_PAGE = 10
+POSTS_API_PAGE_SIZE = 10  # posts of one page of the API list
+
+# --- Cache (Redis) ----------------------------------------------------
+CACHE_TIMEOUT_SECONDS = 10 * 60  # categories and tags: 10 minutes
+CATEGORIES_CACHE_KEY = 'categories'
+TAGS_CACHE_KEY = 'tags'
+
+# --- Email about a new comment (Celery task) ---------------------------
+NEW_COMMENT_SUBJECT = 'New comment on "{title}"'
+NEW_COMMENT_BODY = '{name} commented on your post "{title}":\n\n{body}\n'
+
 NEWEST_POSTS_LIMIT = 5
 TOP_AUTHORS_COUNT = 5  # users shown by query 33
 PUBLISHED_FEED_SIZE = 50  # posts of query 45
@@ -112,6 +125,7 @@ FEED_SEPARATOR = ' | '  # "title | author email | category name"
 TAGS_SEPARATOR = ', '  # "title: tag1, tag2"
 # Newest first; the id breaks ties so that pages never overlap.
 NEWEST_FIRST = ('-created_at', '-id')
+OLDEST_FIRST = ('created_at', 'id')
 
 UNCATEGORIZED_NAME = 'Uncategorized'  # shown for posts without a category
 

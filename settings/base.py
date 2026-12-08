@@ -5,11 +5,14 @@ Environment-specific modules live in ``settings/env/`` and start with
 imported from ``settings.conf``.
 """
 
-from datetime import timedelta
 from pathlib import Path
 
 from django.urls import reverse_lazy
 
+from apps.auths.constants import (
+    ACCESS_TOKEN_LIFETIME,
+    REFRESH_TOKEN_LIFETIME,
+)
 from apps.blog.callbacks import (
     posts_all_link,
     posts_drafts_link,
@@ -121,17 +124,47 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Redis is the cache of the project (Django's own backend, no extra
+# package besides ``redis``). Django adds a prefix to every key: the key
+# "categories" is stored as ":1:categories".
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': conf.REDIS_URL,
+    },
+}
+
+# --- Celery: background tasks, Redis is the queue ------------------------
+# Celery reads every setting with the CELERY_ prefix (settings/celery.py).
+CELERY_BROKER_URL = conf.REDIS_URL
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+# The project has its own queue: a worker of another project that uses the
+# same Redis (the default queue is called "celery") does not take our tasks.
+CELERY_TASK_DEFAULT_QUEUE = 'blog'
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
+# --- Email ---------------------------------------------------------------
+# A fake sender: the project never sends a real email (see EMAIL_BACKEND in
+# settings/env/local.py, the emails are printed to the console).
+DEFAULT_FROM_EMAIL = 'noreply@blog.local'
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
+    # Closed by default: an endpoint that is meant for everyone must say so
+    # with its own permission_classes.
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    # 2026-05-14T09:31:00Z (the time zone of the project is UTC).
+    'DATETIME_FORMAT': '%Y-%m-%dT%H:%M:%SZ',
 }
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(
-        minutes=conf.JWT_ACCESS_LIFETIME_MINUTES
-    ),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=conf.JWT_REFRESH_LIFETIME_DAYS),
+    'ACCESS_TOKEN_LIFETIME': ACCESS_TOKEN_LIFETIME,
+    'REFRESH_TOKEN_LIFETIME': REFRESH_TOKEN_LIFETIME,
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 

@@ -21,8 +21,7 @@ DEFAULT_DB_NAME = 'blog'
 DEFAULT_DB_USER = 'blog'
 DEFAULT_DB_HOST = 'localhost'
 DEFAULT_DB_PORT = 5432
-DEFAULT_JWT_ACCESS_LIFETIME_MINUTES = 15
-DEFAULT_JWT_REFRESH_LIFETIME_DAYS = 7
+DEFAULT_REDIS_URL = 'redis://localhost:6379/0'
 
 # Only look at settings/.env: decouple's AutoConfig would also search parent
 # directories and could silently pick up a foreign .env file.
@@ -45,14 +44,5 @@ DB_PASSWORD: str = config('BLOG_DB_PASSWORD', default='')
 DB_HOST: str = config('BLOG_DB_HOST', default=DEFAULT_DB_HOST)
 DB_PORT: int = config('BLOG_DB_PORT', default=DEFAULT_DB_PORT, cast=int)
 
-# JWT (simplejwt) token lifetimes.
-JWT_ACCESS_LIFETIME_MINUTES: int = config(
-    'BLOG_JWT_ACCESS_LIFETIME_MINUTES',
-    default=DEFAULT_JWT_ACCESS_LIFETIME_MINUTES,
-    cast=int,
-)
-JWT_REFRESH_LIFETIME_DAYS: int = config(
-    'BLOG_JWT_REFRESH_LIFETIME_DAYS',
-    default=DEFAULT_JWT_REFRESH_LIFETIME_DAYS,
-    cast=int,
-)
+# Redis: the cache and the Celery queue (broker).
+REDIS_URL: str = config('BLOG_REDIS_URL', default=DEFAULT_REDIS_URL)
