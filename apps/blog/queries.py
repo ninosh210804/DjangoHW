@@ -4,9 +4,11 @@ Run them with ``python manage.py queries`` (see the README). Every function
 returns a lazy ``QuerySet`` or a plain value; the database does the work.
 """
 
+from datetime import date, timedelta
 from typing import Any
 
 from django.db.models import QuerySet
+from django.utils import timezone
 
 from apps.auths.models import User
 from apps.blog.constants import (
@@ -59,6 +61,49 @@ def published_posts_page(page: int) -> QuerySet[Post]:
     return published_posts()[start : start + POSTS_PER_PAGE]
 
 
+# --- Level 2: field lookups -------------------------------------------------
+
+
+def posts_with_word_in_title(word: str) -> QuerySet[Post]:
+    """Posts whose title contains ``word`` (letter case does not matter)."""
+    return Post.objects.filter(title__icontains=word)
+
+
+def users_with_email_domain(domain: str) -> QuerySet[User]:
+    """Users whose email ends with ``@`` + ``domain``."""
+    return User.objects.filter(email__iendswith=f'@{domain}')
+
+
+def posts_without_category() -> QuerySet[Post]:
+    """Posts that have no category."""
+    return Post.objects.filter(category__isnull=True)
+
+
+def categories_by_slugs(slugs: list[str]) -> QuerySet[Category]:
+    """Categories whose slug is in ``slugs``."""
+    return Category.objects.filter(slug__in=slugs)
+
+
+def posts_in_month(year: int, month: int) -> QuerySet[Post]:
+    """Posts created in this month of this year."""
+    return Post.objects.filter(created_at__year=year, created_at__month=month)
+
+
+def posts_last_days(days: int) -> QuerySet[Post]:
+    """Posts created in the last ``days`` days."""
+    since = timezone.now() - timedelta(days=days)
+    return Post.objects.filter(created_at__gte=since)
+
+
+def posts_between(start: date, end: date) -> QuerySet[Post]:
+    """Posts created from ``start`` to ``end``, both days included.
+
+    ``created_at__range=(start, end)`` would turn ``end`` into midnight and
+    lose the posts written later that day, so the date part is compared.
+    """
+    return Post.objects.filter(created_at__date__range=(start, end))
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -67,4 +112,11 @@ QUERIES: dict[int, Any] = {
     5: active_users_count,
     6: has_drafts,
     7: published_posts_page,
+    8: posts_with_word_in_title,
+    9: users_with_email_domain,
+    10: posts_without_category,
+    11: categories_by_slugs,
+    12: posts_in_month,
+    13: posts_last_days,
+    14: posts_between,
 }

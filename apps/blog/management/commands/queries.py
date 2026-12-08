@@ -6,6 +6,7 @@ python manage.py queries --number 6 --sql  # also print the SQL
 """
 
 from collections.abc import Callable
+from datetime import timedelta
 from textwrap import shorten
 from typing import Any
 
@@ -17,13 +18,20 @@ from django.core.management.base import (
 from django.db import connection
 from django.db.models import Model, QuerySet
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
+from django.utils.text import slugify
 
 from apps.blog.constants import (
+    CATEGORY_NAMES,
     MUTATING_QUERY_NUMBERS,
     QUERIES_PREVIEW_ROWS,
     QUERIES_ROW_WIDTH,
+    SAMPLE_CATEGORIES,
+    SAMPLE_DAYS,
     SAMPLE_MISSING,
     SAMPLE_PAGE,
+    SAMPLE_PERIOD_DAYS,
+    SEED_EMAIL_DOMAIN,
     TRANSACTION_STATEMENTS,
     UNKNOWN_QUERY_ERROR,
 )
@@ -43,9 +51,29 @@ def sample_arguments() -> dict[int, dict[str, Any]]:
         .values_list('slug', flat=True)
         .first()
     )
+    newest = Post.objects.order_by('-created_at').first()
+    title_words = newest.title.split() if newest else []
+    today = timezone.localdate()
     return {
         4: {'slug': post_slug or SAMPLE_MISSING},
         7: {'page': SAMPLE_PAGE},
+        8: {'word': title_words[0] if title_words else SAMPLE_MISSING},
+        9: {'domain': SEED_EMAIL_DOMAIN},
+        11: {
+            'slugs': [
+                slugify(name) for name in CATEGORY_NAMES[:SAMPLE_CATEGORIES]
+            ]
+        },
+        # The month of the newest post, so the result is not empty.
+        12: {
+            'year': newest.created_at.year if newest else today.year,
+            'month': newest.created_at.month if newest else today.month,
+        },
+        13: {'days': SAMPLE_DAYS},
+        14: {
+            'start': today - timedelta(days=SAMPLE_PERIOD_DAYS),
+            'end': today,
+        },
     }
 
 

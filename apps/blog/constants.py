@@ -124,3 +124,6 @@ TRANSACTION_STATEMENTS = (
 # Sample arguments for the queries that need some.
 SAMPLE_MISSING = 'missing'  # used when the database has no suitable row
 SAMPLE_PAGE = 2
+SAMPLE_DAYS = 30
+SAMPLE_PERIOD_DAYS = 90  # the date range of query 14: the last 90 days
+SAMPLE_CATEGORIES = 2  # categories whose slugs query 11 looks for
