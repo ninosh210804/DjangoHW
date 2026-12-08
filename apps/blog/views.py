@@ -12,7 +12,13 @@ from rest_framework.serializers import ModelSerializer
 
 from django.db.models import Model
 
-from apps.blog.constants import NEWEST_FIRST, OLDEST_FIRST
+from apps.blog.constants import (
+    CACHE_TIMEOUT_SECONDS,
+    CATEGORIES_CACHE_KEY,
+    NEWEST_FIRST,
+    OLDEST_FIRST,
+    TAGS_CACHE_KEY,
+)
 from apps.blog.mixins import PostLookupMixin
 from apps.blog.models import Category, Tag
 from apps.blog.pagination import PostPagination
@@ -31,6 +37,7 @@ from apps.blog.serializers import (
     PostWriteSerializer,
     TagSerializer,
 )
+from apps.common.cache import get_cached, set_cached
 from apps.common.mixins import ValidatedDataMixin
 
 
@@ -47,21 +54,28 @@ class ReferenceListViewSet(viewsets.ViewSet):
 
     model: type[Model]
     serializer_class: type[ModelSerializer]
+    cache_key: str
 
     def list(self, request: Request) -> Response:
-        """All rows, A -> Z."""
-        queryset = self.model.objects.order_by('name')
-        return Response(self.serializer_class(queryset, many=True).data)
+        """All rows, A -> Z. The cache is read first: a hit has no SQL."""
+        data = get_cached(self.cache_key)
+        if data is None:
+            queryset = self.model.objects.order_by('name')
+            data = self.serializer_class(queryset, many=True).data
+            set_cached(self.cache_key, data, CACHE_TIMEOUT_SECONDS)
+        return Response(data)
 
 
 class CategoryViewSet(ReferenceListViewSet):
     model = Category
     serializer_class = CategorySerializer
+    cache_key = CATEGORIES_CACHE_KEY
 
 
 class TagViewSet(ReferenceListViewSet):
     model = Tag
     serializer_class = TagSerializer
+    cache_key = TAGS_CACHE_KEY
 
 
 # Who may call what. Reading is public; the rest needs a login, and for

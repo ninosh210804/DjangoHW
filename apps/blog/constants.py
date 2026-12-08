@@ -107,6 +107,12 @@ UNCATEGORIZED_LABEL = 'No category'
 # --- ORM queries (python manage.py queries) -------------------------------
 POSTS_PER_PAGE = 10
 POSTS_API_PAGE_SIZE = 10  # posts of one page of the API list
+
+# --- Cache (Redis) ----------------------------------------------------
+CACHE_TIMEOUT_SECONDS = 10 * 60  # categories and tags: 10 minutes
+CATEGORIES_CACHE_KEY = 'categories'
+TAGS_CACHE_KEY = 'tags'
+
 NEWEST_POSTS_LIMIT = 5
 TOP_AUTHORS_COUNT = 5  # users shown by query 33
 PUBLISHED_FEED_SIZE = 50  # posts of query 45

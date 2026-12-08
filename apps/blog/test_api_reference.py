@@ -3,11 +3,13 @@ from collections.abc import Callable
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from django.core.cache import cache
 from django.db import connection
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from apps.blog.factories import create_category, create_tag
+from apps.blog.factories import LOCAL_CACHES, create_category, create_tag
 from apps.blog.models import Category, Tag
 
 CATEGORIES_URL = '/api/blog/v1/categories'
@@ -21,6 +23,10 @@ class ReferenceListTests:
     url: str
     url_name: str
     create: Callable[[str], Category | Tag]
+
+    def setUp(self) -> None:
+        super().setUp()
+        cache.clear()
 
     def test_url_has_no_slash_at_the_end(self) -> None:
         self.assertEqual(reverse(self.url_name), self.url)
@@ -95,12 +101,14 @@ class ReferenceListTests:
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
 
+@override_settings(CACHES=LOCAL_CACHES)
 class CategoryListTests(ReferenceListTests, APITestCase):
     url = CATEGORIES_URL
     url_name = 'blog:category-list'
     create = staticmethod(create_category)
 
 
+@override_settings(CACHES=LOCAL_CACHES)
 class TagListTests(ReferenceListTests, APITestCase):
     url = TAGS_URL
     url_name = 'blog:tag-list'
