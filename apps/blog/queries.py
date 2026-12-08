@@ -4,6 +4,7 @@ Run them with ``python manage.py queries`` (see the README). Every function
 returns a lazy ``QuerySet`` or a plain value; the database does the work.
 """
 
+from collections.abc import Callable
 from datetime import date, timedelta
 from typing import Any
 
@@ -589,7 +590,8 @@ def users_with_draft_as_latest_post() -> QuerySet[User]:
     ).filter(latest_post_status=Post.Status.DRAFT)
 
 
-QUERIES: dict[int, Any] = {
+# The number of a query -> its function (the command runs them by number).
+QUERIES: dict[int, Callable[..., object]] = {
     1: categories_by_name,
     2: published_posts,
     3: newest_published_posts,

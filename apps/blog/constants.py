@@ -133,6 +133,10 @@ QUERIES_ROW_WIDTH = 160
 # Queries 40-44 change the data, so only --number runs them.
 MUTATING_QUERY_NUMBERS = frozenset(range(40, 45))
 UNKNOWN_QUERY_ERROR = 'There is no query #{number}. Choose from {numbers}.'
+MISSING_DATA_ERROR = (
+    'Query #{number} needs data that is not in the database ({error}). '
+    'Run python manage.py seed first.'
+)
 # Statements that only control a transaction are not counted as queries.
 TRANSACTION_STATEMENTS = (
     'BEGIN',

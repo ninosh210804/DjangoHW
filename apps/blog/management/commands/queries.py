@@ -10,6 +10,7 @@ from datetime import date, timedelta
 from textwrap import shorten
 from typing import Any
 
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.management.base import (
     BaseCommand,
     CommandError,
@@ -24,6 +25,7 @@ from django.utils.text import slugify
 from apps.auths.models import User
 from apps.blog.constants import (
     CATEGORY_NAMES,
+    MISSING_DATA_ERROR,
     MUTATING_QUERY_NUMBERS,
     QUERIES_PREVIEW_ROWS,
     QUERIES_ROW_WIDTH,
@@ -206,12 +208,17 @@ class Command(BaseCommand):
         show_sql: bool,
     ) -> None:
         annotations: list[str] = []
-        with CaptureQueriesContext(connection) as context:
-            result = function(**arguments)
-            if isinstance(result, QuerySet):
-                # A QuerySet is lazy: it runs here, inside the "with" block.
-                annotations = list(result.query.annotations)
-                result = list(result)
+        try:
+            with CaptureQueriesContext(connection) as context:
+                result = function(**arguments)
+                if isinstance(result, QuerySet):
+                    # A QuerySet is lazy: it runs here, inside the block.
+                    annotations = list(result.query.annotations)
+                    result = list(result)
+        except ObjectDoesNotExist as error:
+            raise CommandError(
+                MISSING_DATA_ERROR.format(number=number, error=error)
+            ) from error
 
         sql_statements = [
             query['sql']
