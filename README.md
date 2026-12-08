@@ -109,6 +109,11 @@ What the command creates:
 - Posts with unique slugs: 70% published and 30% drafts, 10% without a
   category and 0 to 5 tags each.
 - Comments, only on published posts.
+- Realistic dates: every post is created at a random moment of the last
+  365 days. About 30% of the posts were edited 1 to 30 days later (never
+  after now), the other posts have `updated_at` equal to `created_at`. A
+  comment is written at a random moment between its post and now. The
+  numbers are constants in [`apps/blog/constants.py`](apps/blog/constants.py).
 - Everything is inserted with `bulk_create` in one transaction, so a failed
   run changes nothing (this includes `--clear`).
 

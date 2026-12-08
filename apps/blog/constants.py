@@ -27,6 +27,12 @@ MAX_BODY_PARAGRAPHS = 6
 MIN_COMMENT_SENTENCES = 1
 MAX_COMMENT_SENTENCES = 3
 
+# Realistic dates: posts and comments are spread over the last year.
+SEED_PERIOD_DAYS = 365
+EDITED_POST_RATIO = 0.3  # share of posts that were edited later
+MIN_EDIT_DELAY_DAYS = 1  # an edit comes 1 to 30 days after creation
+MAX_EDIT_DELAY_DAYS = 30
+
 SEED_BATCH_SIZE = 500
 SLUG_MAX_LENGTH = 50  # default SlugField length
 SLUG_SUFFIX_START = 2  # my-post, my-post-2, my-post-3, ...

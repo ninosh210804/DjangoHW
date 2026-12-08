@@ -1,3 +1,4 @@
+from datetime import timedelta
 from io import StringIO
 from unittest import mock
 
@@ -5,16 +6,21 @@ from faker import Faker
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.db.models import Count
+from django.db.models import Count, F
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from apps.auths.models import User
 from apps.blog.constants import (
     CATEGORY_NAMES,
+    EDITED_POST_RATIO,
+    MAX_EDIT_DELAY_DAYS,
     MAX_TAGS_PER_POST,
+    MIN_EDIT_DELAY_DAYS,
     NO_CATEGORY_POST_RATIO,
     PUBLISHED_POST_RATIO,
     SEED_PASSWORD,
+    SEED_PERIOD_DAYS,
     SLUG_MAX_LENGTH,
     TAG_NAMES,
 )
@@ -22,6 +28,8 @@ from apps.blog.management.commands import seed as seed_module
 from apps.blog.management.commands.seed import (
     build_unique_slug,
     count_by_ratio,
+    random_edit_moment,
+    random_moment,
 )
 from apps.blog.models import Category, Comment, Post, Tag
 
@@ -153,6 +161,131 @@ class SeedCreationTests(TestCase):
             )
             self.assertIn(f'{count} created', line)
         self.assertRegex(self.output, r'Done in \d+\.\d{2} seconds')
+
+
+@override_settings(PASSWORD_HASHERS=FAST_HASHER)
+class SeedDatesTests(TestCase):
+    """Posts and comments are spread over the last year (Homework 3)."""
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.before = timezone.now()
+        run_seed(users=USERS, posts=POSTS, comments=COMMENTS)
+        cls.after = timezone.now()
+
+    def test_posts_are_created_within_the_last_year(self) -> None:
+        year_ago = self.before - timedelta(days=SEED_PERIOD_DAYS)
+
+        self.assertFalse(Post.objects.filter(created_at__lt=year_ago).exists())
+        self.assertFalse(
+            Post.objects.filter(created_at__gt=self.after).exists()
+        )
+
+    def test_posts_are_spread_over_the_whole_year(self) -> None:
+        half_year_ago = self.before - timedelta(days=SEED_PERIOD_DAYS // 2)
+
+        self.assertTrue(
+            Post.objects.filter(created_at__lt=half_year_ago).exists()
+        )
+        self.assertTrue(
+            Post.objects.filter(created_at__gt=half_year_ago).exists()
+        )
+        self.assertGreater(
+            Post.objects.values('created_at').distinct().count(), POSTS // 2
+        )
+
+    def test_about_thirty_percent_of_posts_were_edited(self) -> None:
+        edited = Post.objects.exclude(updated_at=F('created_at')).count()
+
+        self.assertEqual(edited, count_by_ratio(POSTS, EDITED_POST_RATIO))
+
+    def test_posts_that_were_not_edited_keep_the_creation_date(self) -> None:
+        # Without bulk_update updated_at would be a few microseconds later.
+        not_edited = Post.objects.filter(updated_at=F('created_at')).count()
+
+        self.assertEqual(
+            not_edited, POSTS - count_by_ratio(POSTS, EDITED_POST_RATIO)
+        )
+
+    def test_edit_comes_1_to_30_days_after_creation_but_not_after_now(
+        self,
+    ) -> None:
+        edited = Post.objects.exclude(updated_at=F('created_at'))
+
+        self.assertFalse(
+            edited.filter(
+                updated_at__gt=F('created_at')
+                + timedelta(days=MAX_EDIT_DELAY_DAYS)
+            ).exists()
+        )
+        self.assertFalse(edited.filter(updated_at__gt=self.after).exists())
+        # Posts old enough for a full day must have waited at least a day.
+        old_enough = edited.filter(
+            created_at__lte=self.before - timedelta(days=MIN_EDIT_DELAY_DAYS)
+        )
+        self.assertFalse(
+            old_enough.filter(
+                updated_at__lt=F('created_at')
+                + timedelta(days=MIN_EDIT_DELAY_DAYS)
+            ).exists()
+        )
+
+    def test_a_comment_is_never_older_than_its_post(self) -> None:
+        self.assertFalse(
+            Comment.objects.filter(
+                created_at__lt=F('post__created_at')
+            ).exists()
+        )
+        self.assertFalse(
+            Comment.objects.filter(created_at__gt=self.after).exists()
+        )
+
+    def test_comments_have_different_dates(self) -> None:
+        distinct = Comment.objects.values('created_at').distinct().count()
+
+        self.assertGreater(distinct, COMMENTS // 2)
+
+    def test_comments_on_existing_posts_are_not_older_than_the_post(
+        self,
+    ) -> None:
+        run_seed(users=0, posts=0, comments=COMMENTS)
+
+        self.assertEqual(Comment.objects.count(), COMMENTS * 2)
+        self.assertFalse(
+            Comment.objects.filter(
+                created_at__lt=F('post__created_at')
+            ).exists()
+        )
+
+
+class RandomMomentTests(TestCase):
+    def test_moment_is_between_start_and_end(self) -> None:
+        end = timezone.now()
+        start = end - timedelta(days=10)
+
+        for _ in range(50):
+            self.assertTrue(start <= random_moment(start, end) <= end)
+
+    def test_moment_of_an_empty_interval_is_the_start(self) -> None:
+        moment = timezone.now()
+
+        self.assertEqual(random_moment(moment, moment), moment)
+
+    def test_edit_is_1_to_30_days_after_creation(self) -> None:
+        now = timezone.now()
+        created = now - timedelta(days=SEED_PERIOD_DAYS)
+
+        for _ in range(50):
+            delay = random_edit_moment(created, now) - created
+            self.assertGreaterEqual(delay, timedelta(days=MIN_EDIT_DELAY_DAYS))
+            self.assertLessEqual(delay, timedelta(days=MAX_EDIT_DELAY_DAYS))
+
+    def test_edit_is_never_later_than_now(self) -> None:
+        now = timezone.now()
+        created = now - timedelta(hours=3)
+
+        for _ in range(50):
+            self.assertLessEqual(random_edit_moment(created, now), now)
 
 
 @override_settings(PASSWORD_HASHERS=FAST_HASHER)
