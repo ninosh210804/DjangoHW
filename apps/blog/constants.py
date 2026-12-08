@@ -113,6 +113,13 @@ UNCATEGORIZED_NAME = 'Uncategorized'  # shown for posts without a category
 
 AVERAGE_DIGITS = 2  # digits after the point in the average of query 30
 
+# Query 39: a post is hot from 10 comments, normal from 3, otherwise quiet.
+POPULARITY_HOT_COMMENTS = 10
+POPULARITY_NORMAL_COMMENTS = 3
+POPULARITY_HOT = 'hot'
+POPULARITY_NORMAL = 'normal'
+POPULARITY_QUIET = 'quiet'
+
 # A post counts as edited when updated_at is later than this after created_at.
 EDITED_AFTER = timedelta(hours=1)
 
@@ -138,3 +145,4 @@ SAMPLE_DAYS = 30
 SAMPLE_PERIOD_DAYS = 90  # the date range of query 14: the last 90 days
 SAMPLE_CATEGORIES = 2  # categories whose slugs query 11 looks for
 SAMPLE_MIN_POSTS = 10  # a tag must be used in at least 10 posts (query 34)
+SAMPLE_LAST_NAME_LETTERS = 3  # letters of the last name in query 37

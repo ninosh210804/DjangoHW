@@ -7,8 +7,19 @@ returns a lazy ``QuerySet`` or a plain value; the database does the work.
 from datetime import date, timedelta
 from typing import Any
 
-from django.db.models import Avg, Count, F, Max, Min, Q, QuerySet, Value
-from django.db.models.functions import Coalesce
+from django.db.models import (
+    Avg,
+    Case,
+    Count,
+    F,
+    Max,
+    Min,
+    Q,
+    QuerySet,
+    Value,
+    When,
+)
+from django.db.models.functions import Coalesce, Concat, TruncMonth
 from django.utils import timezone
 
 from apps.auths.models import User
@@ -17,6 +28,11 @@ from apps.blog.constants import (
     EDITED_AFTER,
     NEWEST_FIRST,
     NEWEST_POSTS_LIMIT,
+    POPULARITY_HOT,
+    POPULARITY_HOT_COMMENTS,
+    POPULARITY_NORMAL,
+    POPULARITY_NORMAL_COMMENTS,
+    POPULARITY_QUIET,
     POSTS_PER_PAGE,
     TOP_AUTHORS_COUNT,
     UNCATEGORIZED_NAME,
@@ -328,6 +344,56 @@ def users_activity() -> QuerySet[User]:
     ).order_by('email')
 
 
+# --- Level 8: database functions and conditions -----------------------------
+
+
+def search_users_by_full_name(text: str) -> QuerySet[User]:
+    """Users whose full name ("First Last") contains ``text``.
+
+    The name is built in the database first (``Concat``), because "john smi"
+    is not inside any single column.
+    """
+    return User.objects.annotate(
+        full_name=Concat('first_name', Value(' '), 'last_name')
+    ).filter(full_name__icontains=text)
+
+
+def published_posts_per_month() -> list[dict[str, Any]]:
+    """Published posts per month, oldest month first.
+
+    ``TruncMonth`` cuts a date to the first day of its month; the rows are
+    grouped by it.
+    """
+    rows = (
+        Post.objects.filter(status=Post.Status.PUBLISHED)
+        .annotate(month=TruncMonth('created_at'))
+        .values('month')
+        .annotate(count=Count('id'))
+        .order_by('month')
+    )
+    return list(rows)
+
+
+def posts_with_popularity() -> QuerySet[Post]:
+    """Every post with ``comment_count`` and ``popularity`` (hot/normal/quiet).
+
+    ``When`` conditions are checked from top to bottom: the first match wins.
+    """
+    return Post.objects.annotate(comment_count=Count('comments')).annotate(
+        popularity=Case(
+            When(
+                comment_count__gte=POPULARITY_HOT_COMMENTS,
+                then=Value(POPULARITY_HOT),
+            ),
+            When(
+                comment_count__gte=POPULARITY_NORMAL_COMMENTS,
+                then=Value(POPULARITY_NORMAL),
+            ),
+            default=Value(POPULARITY_QUIET),
+        )
+    )
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -365,4 +431,7 @@ QUERIES: dict[int, Any] = {
     34: popular_tags,
     35: posts_per_status,
     36: users_activity,
+    37: search_users_by_full_name,
+    38: published_posts_per_month,
+    39: posts_with_popularity,
 }

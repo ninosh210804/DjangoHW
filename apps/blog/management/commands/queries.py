@@ -6,7 +6,7 @@ python manage.py queries --number 6 --sql  # also print the SQL
 """
 
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import date, timedelta
 from textwrap import shorten
 from typing import Any
 
@@ -29,6 +29,7 @@ from apps.blog.constants import (
     QUERIES_ROW_WIDTH,
     SAMPLE_CATEGORIES,
     SAMPLE_DAYS,
+    SAMPLE_LAST_NAME_LETTERS,
     SAMPLE_MIN_POSTS,
     SAMPLE_MISSING,
     SAMPLE_PAGE,
@@ -64,6 +65,13 @@ def tag_slug_pair() -> list[str]:
     return list(post.tags.values_list('slug', flat=True)[:2])
 
 
+def full_name_part(user: User | None) -> str:
+    """The first name and the start of the last name: "john smi"."""
+    if user is None:
+        return SAMPLE_MISSING
+    return f'{user.first_name} {user.last_name[:SAMPLE_LAST_NAME_LETTERS]}'
+
+
 def sample_arguments() -> dict[int, dict[str, Any]]:
     """Values the command passes to the queries that take arguments.
 
@@ -72,6 +80,7 @@ def sample_arguments() -> dict[int, dict[str, Any]]:
     rest is taken from the database.
     """
     newest = Post.objects.order_by('-created_at').first()
+    user = User.objects.order_by('email').first()
     title_words = newest.title.split() if newest else []
     today = timezone.localdate()
     first_tag, second_tag = tag_slug_pair()
@@ -101,6 +110,8 @@ def sample_arguments() -> dict[int, dict[str, Any]]:
         21: {'first_slug': first_tag, 'second_slug': second_tag},
         22: {'text': title_words[0] if title_words else SAMPLE_MISSING},
         34: {'min_posts': SAMPLE_MIN_POSTS},
+        # Part of a full name, like "john smi" for John Smith.
+        37: {'text': full_name_part(user)},
     }
 
 
@@ -112,6 +123,15 @@ def format_value(value: object, annotations: list[str] | None = None) -> str:
         return f'{text} {extra}' if extra else text
     if isinstance(value, str):
         return value
+    if isinstance(value, dict):
+        # A date reads better as 2026-01-01T00:00:00+00:00 than as
+        # datetime.datetime(2026, 1, 1, 0, 0, tzinfo=...).
+        return repr(
+            {
+                key: item.isoformat() if isinstance(item, date) else item
+                for key, item in value.items()
+            }
+        )
     if isinstance(value, tuple):
         return f'({", ".join(format_value(item) for item in value)})'
     return repr(value)

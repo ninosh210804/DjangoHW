@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from io import StringIO
 from unittest import mock
 
@@ -105,6 +106,17 @@ class OutputFormatTests(TestCase):
 
         self.assertEqual(
             lines[1:], ["  {'status': 'draft', 'count': 3}", '  (1 row)']
+        )
+
+    def test_dates_in_dict_rows_are_printed_as_iso_text(self) -> None:
+        def per_month() -> list[dict[str, object]]:
+            return [{'month': datetime(2026, 1, 1, tzinfo=UTC), 'count': 2}]
+
+        with mock.patch.object(command_module, 'QUERIES', {1: per_month}):
+            lines = run_command(number=1).splitlines()
+
+        self.assertEqual(
+            lines[1], "  {'month': '2026-01-01T00:00:00+00:00', 'count': 2}"
         )
 
     def test_empty_queryset(self) -> None:
