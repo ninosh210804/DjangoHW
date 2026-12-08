@@ -1,3 +1,7 @@
+import logging
+
+from kombu.exceptions import OperationalError
+
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import (
@@ -37,8 +41,11 @@ from apps.blog.serializers import (
     PostWriteSerializer,
     TagSerializer,
 )
+from apps.blog.tasks import send_new_comment_email
 from apps.common.cache import get_cached, set_cached
 from apps.common.mixins import ValidatedDataMixin
+
+logger = logging.getLogger(__name__)
 
 
 class ReferenceListViewSet(viewsets.ViewSet):
@@ -160,6 +167,14 @@ class PostViewSet(ValidatedDataMixin, PostLookupMixin, viewsets.ViewSet):
                 CommentCreateSerializer, request.data
             )
             comment = serializer.save(post=post, author=request.user)
+            try:
+                # The worker sends the email; the answer does not wait for it.
+                send_new_comment_email.delay(comment.id)
+            except OperationalError:
+                # The queue (Redis) is down: the comment is saved anyway.
+                logger.exception(
+                    'Could not queue the email for comment %s', comment.id
+                )
             return Response(
                 CommentSerializer(comment).data,
                 status=status.HTTP_201_CREATED,

@@ -1,6 +1,7 @@
 """GET and POST of /api/blog/v1/posts/<id>/comments."""
 
 from datetime import UTC, datetime, timedelta
+from unittest import mock
 
 from rest_framework import status
 from rest_framework.response import Response
@@ -9,6 +10,7 @@ from rest_framework.test import APITestCase
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
+from apps.blog import views
 from apps.blog.factories import (
     create_comment,
     create_post,
@@ -129,6 +131,10 @@ class AddCommentTests(APITestCase):
         self.user = create_user()
         self.post = create_post()
         self.client.force_authenticate(self.user)
+        # No Redis in the tests: the task is not put into the queue.
+        patcher = mock.patch.object(views.send_new_comment_email, 'delay')
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def add_comment(
         self, data: object = None, post: Post | None = None

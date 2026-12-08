@@ -5,6 +5,9 @@ from settings.base import BASE_DIR
 
 DEBUG = True
 
+# The emails are printed to the console (no real SMTP server).
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',

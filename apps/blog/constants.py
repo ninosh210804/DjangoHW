@@ -113,6 +113,10 @@ CACHE_TIMEOUT_SECONDS = 10 * 60  # categories and tags: 10 minutes
 CATEGORIES_CACHE_KEY = 'categories'
 TAGS_CACHE_KEY = 'tags'
 
+# --- Email about a new comment (Celery task) ---------------------------
+NEW_COMMENT_SUBJECT = 'New comment on "{title}"'
+NEW_COMMENT_BODY = '{name} commented on your post "{title}":\n\n{body}\n'
+
 NEWEST_POSTS_LIMIT = 5
 TOP_AUTHORS_COUNT = 5  # users shown by query 33
 PUBLISHED_FEED_SIZE = 50  # posts of query 45

@@ -134,6 +134,21 @@ CACHES = {
     },
 }
 
+# --- Celery: background tasks, Redis is the queue ------------------------
+# Celery reads every setting with the CELERY_ prefix (settings/celery.py).
+CELERY_BROKER_URL = conf.REDIS_URL
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+# The project has its own queue: a worker of another project that uses the
+# same Redis (the default queue is called "celery") does not take our tasks.
+CELERY_TASK_DEFAULT_QUEUE = 'blog'
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
+# --- Email ---------------------------------------------------------------
+# A fake sender: the project never sends a real email (see EMAIL_BACKEND in
+# settings/env/local.py, the emails are printed to the console).
+DEFAULT_FROM_EMAIL = 'noreply@blog.local'
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
