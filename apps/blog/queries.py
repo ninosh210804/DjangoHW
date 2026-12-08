@@ -7,11 +7,12 @@ returns a lazy ``QuerySet`` or a plain value; the database does the work.
 from datetime import date, timedelta
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import F, Q, QuerySet
 from django.utils import timezone
 
 from apps.auths.models import User
 from apps.blog.constants import (
+    EDITED_AFTER,
     NEWEST_FIRST,
     NEWEST_POSTS_LIMIT,
     POSTS_PER_PAGE,
@@ -155,6 +156,43 @@ def posts_with_both_tags(first_slug: str, second_slug: str) -> QuerySet[Post]:
     )
 
 
+# --- Level 4: Q and F -------------------------------------------------------
+
+
+def search_posts(text: str) -> QuerySet[Post]:
+    """Posts with ``text`` in the title or in the body (any letter case)."""
+    return Post.objects.filter(
+        Q(title__icontains=text) | Q(body__icontains=text)
+    )
+
+
+def published_posts_missing_info() -> QuerySet[Post]:
+    """Published posts without a category or without tags, each once.
+
+    The join to the tags repeats a post once for each of its tags, so
+    ``distinct()`` is needed.
+    """
+    return Post.objects.filter(
+        Q(category__isnull=True) | Q(tags__isnull=True),
+        status=Post.Status.PUBLISHED,
+    ).distinct()
+
+
+def edited_posts() -> QuerySet[Post]:
+    """Posts edited more than an hour after they were created."""
+    return Post.objects.filter(updated_at__gt=F('created_at') + EDITED_AFTER)
+
+
+def comments_by_post_author() -> QuerySet[Comment]:
+    """Comments that the author of the post wrote under their own post."""
+    return Comment.objects.filter(author=F('post__author'))
+
+
+def comments_before_post() -> QuerySet[Comment]:
+    """Comments created before their post (empty with correct seed dates)."""
+    return Comment.objects.filter(created_at__lt=F('post__created_at'))
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -177,4 +215,9 @@ QUERIES: dict[int, Any] = {
     19: posts_without_tags,
     20: users_without_comments,
     21: posts_with_both_tags,
+    22: search_posts,
+    23: published_posts_missing_info,
+    24: edited_posts,
+    25: comments_by_post_author,
+    26: comments_before_post,
 }

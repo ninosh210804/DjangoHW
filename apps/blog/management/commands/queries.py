@@ -98,6 +98,7 @@ def sample_arguments() -> dict[int, dict[str, Any]]:
         16: {'tag_slug': slugify(TAG_NAMES[0])},
         17: {'category_slug': slugify(CATEGORY_NAMES[0])},
         21: {'first_slug': first_tag, 'second_slug': second_tag},
+        22: {'text': title_words[0] if title_words else SAMPLE_MISSING},
     }
 
 

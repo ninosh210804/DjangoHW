@@ -1,5 +1,7 @@
 """Constants of the blog app."""
 
+from datetime import timedelta
+
 CATEGORY_NAME_MAX_LENGTH = 100
 TAG_NAME_MAX_LENGTH = 50
 POST_TITLE_MAX_LENGTH = 200
@@ -105,6 +107,9 @@ POSTS_PER_PAGE = 10
 NEWEST_POSTS_LIMIT = 5
 # Newest first; the id breaks ties so that pages never overlap.
 NEWEST_FIRST = ('-created_at', '-id')
+
+# A post counts as edited when updated_at is later than this after created_at.
+EDITED_AFTER = timedelta(hours=1)
 
 # The command: rows shown for a list, width of a printed row.
 QUERIES_PREVIEW_ROWS = 5
