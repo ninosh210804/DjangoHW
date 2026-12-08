@@ -1,0 +1,157 @@
+"""Run the ORM queries of Homework 3 and show how many SQL queries they make.
+
+python manage.py queries                   # all, except 40-44
+python manage.py queries --number 31       # one query (also 40-44)
+python manage.py queries --number 6 --sql  # also print the SQL
+"""
+
+from collections.abc import Callable
+from textwrap import shorten
+from typing import Any
+
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+    CommandParser,
+)
+from django.db import connection
+from django.db.models import Model, QuerySet
+from django.test.utils import CaptureQueriesContext
+
+from apps.blog.constants import (
+    MUTATING_QUERY_NUMBERS,
+    QUERIES_PREVIEW_ROWS,
+    QUERIES_ROW_WIDTH,
+    SAMPLE_MISSING,
+    SAMPLE_PAGE,
+    TRANSACTION_STATEMENTS,
+    UNKNOWN_QUERY_ERROR,
+)
+from apps.blog.models import Post
+from apps.blog.queries import QUERIES
+
+
+def sample_arguments() -> dict[int, dict[str, Any]]:
+    """Values the command passes to the queries that take arguments.
+
+    The form is ``{number: {argument: value}}``. The values are chosen to
+    give a result that is not empty. Slugs come from the seed lists and the
+    rest is taken from the database.
+    """
+    post_slug = (
+        Post.objects.order_by('-created_at')
+        .values_list('slug', flat=True)
+        .first()
+    )
+    return {
+        4: {'slug': post_slug or SAMPLE_MISSING},
+        7: {'page': SAMPLE_PAGE},
+    }
+
+
+def format_value(value: object, annotations: list[str] | None = None) -> str:
+    """Text of one value; model objects also show their annotations."""
+    if isinstance(value, Model):
+        text = str(value)
+        extra = {name: getattr(value, name) for name in annotations or []}
+        return f'{text} {extra}' if extra else text
+    if isinstance(value, str):
+        return value
+    if isinstance(value, tuple):
+        return f'({", ".join(format_value(item) for item in value)})'
+    return repr(value)
+
+
+def count_label(number: int, singular: str, plural: str) -> str:
+    return f'{number} {singular if number == 1 else plural}'
+
+
+class Command(BaseCommand):
+    help = 'Run the ORM queries and show the result and the SQL count.'
+
+    def add_arguments(self, parser: CommandParser) -> None:
+        parser.add_argument(
+            '--number',
+            type=int,
+            help='Run only this query (this also works for 40-44)',
+        )
+        parser.add_argument(
+            '--sql',
+            action='store_true',
+            help='Also print the SQL sent to the database',
+        )
+
+    def handle(self, *args: Any, **options: Any) -> None:
+        number: int | None = options['number']
+        show_sql: bool = options['sql']
+
+        if number is None:
+            numbers = [
+                query_number
+                for query_number in sorted(QUERIES)
+                if query_number not in MUTATING_QUERY_NUMBERS
+            ]
+        elif number in QUERIES:
+            numbers = [number]
+        else:
+            raise CommandError(
+                UNKNOWN_QUERY_ERROR.format(
+                    number=number,
+                    numbers=f'{min(QUERIES)} to {max(QUERIES)}',
+                )
+            )
+
+        arguments = sample_arguments()
+        for query_number in numbers:
+            self._run(
+                query_number,
+                QUERIES[query_number],
+                arguments.get(query_number, {}),
+                show_sql,
+            )
+
+    def _run(
+        self,
+        number: int,
+        function: Callable[..., object],
+        arguments: dict[str, Any],
+        show_sql: bool,
+    ) -> None:
+        annotations: list[str] = []
+        with CaptureQueriesContext(connection) as context:
+            result = function(**arguments)
+            if isinstance(result, QuerySet):
+                # A QuerySet is lazy: it runs here, inside the "with" block.
+                annotations = list(result.query.annotations)
+                result = list(result)
+
+        sql_statements = [
+            query['sql']
+            for query in context.captured_queries
+            if not query['sql'].upper().startswith(TRANSACTION_STATEMENTS)
+        ]
+        label = count_label(len(sql_statements), 'SQL query', 'SQL queries')
+        self.stdout.write(
+            self.style.MIGRATE_HEADING(f'#{number} {function.__name__}')
+            + f' — {label}'
+        )
+        if show_sql:
+            for statement in sql_statements:
+                self.stdout.write(statement)
+        self._write_result(result, annotations)
+
+    def _write_result(self, result: object, annotations: list[str]) -> None:
+        """Print a value, or the first rows and the number of rows."""
+        if isinstance(result, dict):
+            rows = [f'{key}: {value}' for key, value in result.items()]
+        elif isinstance(result, list):
+            rows = [format_value(row, annotations) for row in result]
+        else:
+            self._write_row(format_value(result, annotations))
+            return
+        for row in rows[:QUERIES_PREVIEW_ROWS]:
+            self._write_row(row)
+        self._write_row(f'({count_label(len(rows), "row", "rows")})')
+
+    def _write_row(self, text: str) -> None:
+        self.stdout.write(f'  {shorten(text, QUERIES_ROW_WIDTH)}')

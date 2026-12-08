@@ -99,3 +99,28 @@ CHART_BAR_RADIUS = 6  # px
 # Unfold draws bars at most 4 px wide by default, which looks like lines.
 CHART_BAR_MAX_THICKNESS = 40  # px
 UNCATEGORIZED_LABEL = 'No category'
+
+# --- ORM queries (python manage.py queries) -------------------------------
+POSTS_PER_PAGE = 10
+NEWEST_POSTS_LIMIT = 5
+# Newest first; the id breaks ties so that pages never overlap.
+NEWEST_FIRST = ('-created_at', '-id')
+
+# The command: rows shown for a list, width of a printed row.
+QUERIES_PREVIEW_ROWS = 5
+QUERIES_ROW_WIDTH = 100
+# Queries 40-44 change the data, so only --number runs them.
+MUTATING_QUERY_NUMBERS = frozenset(range(40, 45))
+UNKNOWN_QUERY_ERROR = 'There is no query #{number}. Choose from {numbers}.'
+# Statements that only control a transaction are not counted as queries.
+TRANSACTION_STATEMENTS = (
+    'BEGIN',
+    'COMMIT',
+    'ROLLBACK',
+    'SAVEPOINT',
+    'RELEASE',
+)
+
+# Sample arguments for the queries that need some.
+SAMPLE_MISSING = 'missing'  # used when the database has no suitable row
+SAMPLE_PAGE = 2

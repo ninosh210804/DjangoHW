@@ -1,7 +1,9 @@
 """Small helpers that create model instances for the tests."""
 
+from datetime import datetime
 from itertools import count
 
+from django.db.models import Model
 from django.test import Client
 
 from apps.auths.models import User
@@ -44,6 +46,17 @@ def login_superuser(client: Client) -> User:
     return user
 
 
+def set_dates(instance: Model, **dates: datetime) -> None:
+    """Set ``created_at`` / ``updated_at`` of a saved object.
+
+    ``auto_now_add`` and ``auto_now`` overwrite the dates when an object is
+    created, but ``update()`` keeps them.
+    """
+    type(instance).objects.filter(pk=instance.pk).update(**dates)
+    for name, value in dates.items():
+        setattr(instance, name, value)
+
+
 def create_category(name: str | None = None) -> Category:
     number = next(_counter)
     name = name or f'Category {number}'
@@ -61,25 +74,43 @@ def create_post(
     category: Category | None = None,
     status: str = Post.Status.PUBLISHED,
     title: str | None = None,
+    body: str | None = None,
+    tags: list[Tag] | None = None,
+    created_at: datetime | None = None,
+    updated_at: datetime | None = None,
 ) -> Post:
+    """Create a post. Without ``updated_at`` it equals ``created_at``."""
     number = next(_counter)
-    return Post.objects.create(
+    post = Post.objects.create(
         author=author or create_user(),
         category=category,
         status=status,
         title=title or f'Post number {number}',
         slug=f'post-{number}',
-        body=f'Body of post {number}',
+        body=body or f'Body of post {number}',
     )
+    if tags:
+        post.tags.set(tags)
+    if created_at is not None:
+        set_dates(
+            post, created_at=created_at, updated_at=updated_at or created_at
+        )
+    elif updated_at is not None:
+        set_dates(post, updated_at=updated_at)
+    return post
 
 
 def create_comment(
     post: Post | None = None,
     author: User | None = None,
     body: str = 'A comment',
+    created_at: datetime | None = None,
 ) -> Comment:
-    return Comment.objects.create(
+    comment = Comment.objects.create(
         post=post or create_post(),
         author=author or create_user(),
         body=body,
     )
+    if created_at is not None:
+        set_dates(comment, created_at=created_at)
+    return comment
