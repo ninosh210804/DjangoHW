@@ -115,6 +115,7 @@ FEED_SEPARATOR = ' | '  # "title | author email | category name"
 TAGS_SEPARATOR = ', '  # "title: tag1, tag2"
 # Newest first; the id breaks ties so that pages never overlap.
 NEWEST_FIRST = ('-created_at', '-id')
+OLDEST_FIRST = ('created_at', 'id')
 
 UNCATEGORIZED_NAME = 'Uncategorized'  # shown for posts without a category
 

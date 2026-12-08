@@ -1,5 +1,7 @@
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import (
+    SAFE_METHODS,
     AllowAny,
     BasePermission,
     IsAuthenticated,
@@ -10,7 +12,7 @@ from rest_framework.serializers import ModelSerializer
 
 from django.db.models import Model
 
-from apps.blog.constants import NEWEST_FIRST
+from apps.blog.constants import NEWEST_FIRST, OLDEST_FIRST
 from apps.blog.mixins import PostLookupMixin
 from apps.blog.models import Category, Tag
 from apps.blog.pagination import PostPagination
@@ -22,6 +24,8 @@ from apps.blog.selectors import (
 )
 from apps.blog.serializers import (
     CategorySerializer,
+    CommentCreateSerializer,
+    CommentSerializer,
     PostDetailSerializer,
     PostListSerializer,
     PostWriteSerializer,
@@ -68,6 +72,7 @@ POST_PERMISSIONS: dict[str | None, list[type[BasePermission]]] = {
     'create': [IsAuthenticated],
     'partial_update': [IsAuthenticated, IsAuthorOrReadOnly],
     'destroy': [IsAuthenticated, IsAuthorOrStaff],
+    'comments': [IsAuthenticated],  # GET is opened in get_permissions
 }
 
 
@@ -78,8 +83,11 @@ class PostViewSet(ValidatedDataMixin, PostLookupMixin, viewsets.ViewSet):
     lookup_value_regex = r'\d+'
 
     def get_permissions(self) -> list[BasePermission]:
-        # An action that is not listed (PUT, for example) needs a login.
         classes = POST_PERMISSIONS.get(self.action, [IsAuthenticated])
+        # Comments are one action for two methods: read them without a
+        # login, write them with one.
+        if self.action == 'comments' and self.request.method in SAFE_METHODS:
+            classes = [AllowAny]
         return [permission() for permission in classes]
 
     def list(self, request: Request) -> Response:
@@ -123,3 +131,26 @@ class PostViewSet(ValidatedDataMixin, PostLookupMixin, viewsets.ViewSet):
         post = self.get_post(request, pk)
         post.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=['get', 'post'], url_path='comments')
+    def comments(self, request: Request, pk: str) -> Response:
+        """GET: the comments of a post. POST: add one (a login is needed).
+
+        Comments belong to published posts only: a draft has none, even for
+        its author. Everyone who is logged in may comment, so there is no
+        "author only" permission here.
+        """
+        post = self.get_post(request, pk, published_posts())
+        if request.method == 'POST':
+            serializer = self.validated_serializer(
+                CommentCreateSerializer, request.data
+            )
+            comment = serializer.save(post=post, author=request.user)
+            return Response(
+                CommentSerializer(comment).data,
+                status=status.HTTP_201_CREATED,
+            )
+        comments = post.comments.select_related('author').order_by(
+            *OLDEST_FIRST
+        )
+        return Response(CommentSerializer(comments, many=True).data)

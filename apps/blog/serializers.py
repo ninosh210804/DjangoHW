@@ -4,7 +4,7 @@ from django.db import IntegrityError, transaction
 
 from apps.auths.models import User
 from apps.blog.constants import SLUG_CREATE_ATTEMPTS
-from apps.blog.models import Category, Post, Tag
+from apps.blog.models import Category, Comment, Post, Tag
 from apps.blog.slugs import unique_post_slug
 
 
@@ -87,3 +87,22 @@ class PostWriteSerializer(serializers.ModelSerializer):
         slug = unique_post_slug(str(validated_data['title']))
         with transaction.atomic():
             return super().create({**validated_data, 'slug': slug})
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = AuthorSerializer(read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = ('id', 'author', 'body', 'created_at')
+
+
+class CommentCreateSerializer(serializers.ModelSerializer):
+    """Only the text comes from the client.
+
+    The post is in the URL and the author is the logged-in user.
+    """
+
+    class Meta:
+        model = Comment
+        fields = ('body',)
