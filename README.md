@@ -67,8 +67,7 @@ precedence over `settings/.env`.
 | `BLOG_SECRET_KEY` | — (required) | Django secret key |
 | `BLOG_ALLOWED_HOSTS` | empty | comma-separated hosts |
 | `BLOG_LOG_LEVEL` | `INFO` | log level for `logs/django.log` and console |
-| `BLOG_JWT_ACCESS_LIFETIME_MINUTES` | `15` | access token lifetime |
-| `BLOG_JWT_REFRESH_LIFETIME_DAYS` | `7` | refresh token lifetime |
+| `BLOG_REDIS_URL` | `redis://localhost:6379/0` | Redis for the cache and the Celery queue |
 | `BLOG_DB_NAME`, `BLOG_DB_USER`, `BLOG_DB_PASSWORD`, `BLOG_DB_HOST`, `BLOG_DB_PORT` | `blog`, `blog`, empty, `localhost`, `5432` | PostgreSQL (prod only) |
 
 ## Seeding

@@ -5,11 +5,14 @@ Environment-specific modules live in ``settings/env/`` and start with
 imported from ``settings.conf``.
 """
 
-from datetime import timedelta
 from pathlib import Path
 
 from django.urls import reverse_lazy
 
+from apps.auths.constants import (
+    ACCESS_TOKEN_LIFETIME,
+    REFRESH_TOKEN_LIFETIME,
+)
 from apps.blog.callbacks import (
     posts_all_link,
     posts_drafts_link,
@@ -125,13 +128,16 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
+    # Closed by default: an endpoint that is meant for everyone must say so
+    # with its own permission_classes.
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
 }
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(
-        minutes=conf.JWT_ACCESS_LIFETIME_MINUTES
-    ),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=conf.JWT_REFRESH_LIFETIME_DAYS),
+    'ACCESS_TOKEN_LIFETIME': ACCESS_TOKEN_LIFETIME,
+    'REFRESH_TOKEN_LIFETIME': REFRESH_TOKEN_LIFETIME,
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
