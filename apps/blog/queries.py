@@ -12,12 +12,15 @@ from django.db.models import (
     Avg,
     Case,
     Count,
+    Exists,
     F,
     Max,
     Min,
+    OuterRef,
     Prefetch,
     Q,
     QuerySet,
+    Subquery,
     Value,
     When,
 )
@@ -538,6 +541,54 @@ def categories_with_published_posts() -> dict[str, list[str]]:
     }
 
 
+# --- Level 11: Subquery and Exists ------------------------------------------
+
+
+def posts_with_last_comment() -> QuerySet[Post]:
+    """Published posts, each with ``last_comment``: its newest comment body.
+
+    The inner query returns one column and one row (``values()`` and
+    ``[:1]``); ``OuterRef('pk')`` is the id of the current post. A post
+    without comments gets ``None``.
+    """
+    newest_comment = (
+        Comment.objects.filter(post=OuterRef('pk'))
+        .order_by(*NEWEST_FIRST)
+        .values('body')[:1]
+    )
+    return Post.objects.filter(status=Post.Status.PUBLISHED).annotate(
+        last_comment=Subquery(newest_comment)
+    )
+
+
+def posts_with_staff_comments() -> QuerySet[Post]:
+    """Posts with at least one comment from a staff user.
+
+    ``Exists`` only checks that a row is there, so no post is repeated and
+    ``distinct()`` is not needed.
+    """
+    staff_comments = Comment.objects.filter(
+        post=OuterRef('pk'), author__is_staff=True
+    )
+    return Post.objects.filter(Exists(staff_comments))
+
+
+def users_with_draft_as_latest_post() -> QuerySet[User]:
+    """Users whose newest post is a draft, with ``latest_post_status``.
+
+    A subquery finds the status of the newest post of each user, then the
+    users are filtered by that annotation. Users without posts get NULL.
+    """
+    latest_post_status = (
+        Post.objects.filter(author=OuterRef('pk'))
+        .order_by(*NEWEST_FIRST)
+        .values('status')[:1]
+    )
+    return User.objects.annotate(
+        latest_post_status=Subquery(latest_post_status)
+    ).filter(latest_post_status=Post.Status.DRAFT)
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -586,4 +637,7 @@ QUERIES: dict[int, Any] = {
     45: published_feed,
     46: newest_posts_with_tags,
     47: categories_with_published_posts,
+    48: posts_with_last_comment,
+    49: posts_with_staff_comments,
+    50: users_with_draft_as_latest_post,
 }
