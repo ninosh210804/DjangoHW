@@ -1,5 +1,6 @@
 import random
 import time
+from datetime import datetime, timedelta
 from typing import Any
 
 from faker import Faker
@@ -11,6 +12,7 @@ from django.core.management.base import (
     CommandParser,
 )
 from django.db import transaction
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.auths.models import User
@@ -19,13 +21,16 @@ from apps.blog.constants import (
     DEFAULT_COMMENTS,
     DEFAULT_POSTS,
     DEFAULT_USERS,
+    EDITED_POST_RATIO,
     FALLBACK_SLUG,
     INACTIVE_USER_RATIO,
     MAX_BODY_PARAGRAPHS,
     MAX_COMMENT_SENTENCES,
+    MAX_EDIT_DELAY_DAYS,
     MAX_TAGS_PER_POST,
     MIN_BODY_PARAGRAPHS,
     MIN_COMMENT_SENTENCES,
+    MIN_EDIT_DELAY_DAYS,
     NO_CATEGORY_POST_RATIO,
     PUBLISHED_POST_RATIO,
     SEED_BATCH_SIZE,
@@ -34,6 +39,7 @@ from apps.blog.constants import (
     SEED_NO_PUBLISHED_POSTS_ERROR,
     SEED_NO_USERS_ERROR,
     SEED_PASSWORD,
+    SEED_PERIOD_DAYS,
     SLUG_MAX_LENGTH,
     SLUG_SUFFIX_START,
     STAFF_USER_RATIO,
@@ -64,6 +70,19 @@ def build_unique_slug(text: str, used_slugs: set[str]) -> str:
 def count_by_ratio(total: int, ratio: float) -> int:
     """Number of items out of ``total`` that match ``ratio``."""
     return round(total * ratio)
+
+
+def random_moment(start: datetime, end: datetime) -> datetime:
+    """A random moment from ``start`` to ``end`` (whole seconds)."""
+    seconds = int((end - start).total_seconds())
+    return start + timedelta(seconds=random.randint(0, seconds))
+
+
+def random_edit_moment(created_at: datetime, now: datetime) -> datetime:
+    """When a post was edited: 1-30 days after creation, never after now."""
+    earliest = created_at + timedelta(days=MIN_EDIT_DELAY_DAYS)
+    latest = created_at + timedelta(days=MAX_EDIT_DELAY_DAYS)
+    return min(random_moment(earliest, latest), now)
 
 
 class Command(BaseCommand):
@@ -113,6 +132,7 @@ class Command(BaseCommand):
                 )
 
         started = time.perf_counter()
+        now = timezone.now()  # one "now" for every date of this run
         self.fake = Faker()
 
         # One transaction: if a check below fails, --clear is rolled back too.
@@ -127,9 +147,10 @@ class Command(BaseCommand):
             user_ids = list(User.objects.values_list('id', flat=True))
             if (posts_count or comments_count) and not user_ids:
                 raise CommandError(SEED_NO_USERS_ERROR)
-            created['Posts'] = self._create_posts(posts_count, user_ids)
+            posts = self._create_posts(posts_count, user_ids, now)
+            created['Posts'] = len(posts)
             created['Comments'] = self._create_comments(
-                comments_count, user_ids
+                comments_count, user_ids, posts, now
             )
 
         # Printed after the commit: a failed run is rolled back entirely.
@@ -223,9 +244,12 @@ class Command(BaseCommand):
 
     # -- posts --------------------------------------------------------------
 
-    def _create_posts(self, count: int, user_ids: list[int]) -> int:
+    def _create_posts(
+        self, count: int, user_ids: list[int], now: datetime
+    ) -> list[Post]:
+        """Create the posts and return them (with ids and real dates)."""
         if not count:
-            return 0
+            return []
         category_ids = list(Category.objects.values_list('id', flat=True))
         tag_ids = list(Tag.objects.values_list('id', flat=True))
         used_slugs = set(Post.objects.values_list('slug', flat=True))
@@ -241,6 +265,10 @@ class Command(BaseCommand):
             count - no_category_count
         )
         random.shuffle(has_category)
+
+        edited_count = count_by_ratio(count, EDITED_POST_RATIO)
+        is_edited = [True] * edited_count + [False] * (count - edited_count)
+        random.shuffle(is_edited)
 
         posts: list[Post] = []
         for status, with_category in zip(statuses, has_category, strict=True):
@@ -264,30 +292,67 @@ class Command(BaseCommand):
             )
         # bulk_create does not call save(), so slugs are set above.
         Post.objects.bulk_create(posts, batch_size=SEED_BATCH_SIZE)
+        self._set_post_dates(posts, is_edited, now)
 
         for post in posts:  # posts already have ids after bulk_create
             tags_count = random.randint(
                 0, min(MAX_TAGS_PER_POST, len(tag_ids))
             )
             post.tags.set(random.sample(tag_ids, tags_count))
-        return len(posts)
+        return posts
+
+    @staticmethod
+    def _set_post_dates(
+        posts: list[Post], is_edited: list[bool], now: datetime
+    ) -> None:
+        """Spread the posts over the last year with one ``bulk_update``.
+
+        ``auto_now_add`` and ``auto_now`` overwrite the dates in
+        ``bulk_create``, but ``bulk_update`` does not call ``save()`` and
+        keeps the values. Without an edit ``updated_at`` must be exactly
+        ``created_at`` (``bulk_create`` makes it a few microseconds later).
+        """
+        year_ago = now - timedelta(days=SEED_PERIOD_DAYS)
+        for post, edited in zip(posts, is_edited, strict=True):
+            post.created_at = random_moment(year_ago, now)
+            post.updated_at = (
+                random_edit_moment(post.created_at, now)
+                if edited
+                else post.created_at
+            )
+        Post.objects.bulk_update(
+            posts, ['created_at', 'updated_at'], batch_size=SEED_BATCH_SIZE
+        )
 
     # -- comments -----------------------------------------------------------
 
-    def _create_comments(self, count: int, user_ids: list[int]) -> int:
+    def _create_comments(
+        self,
+        count: int,
+        user_ids: list[int],
+        new_posts: list[Post],
+        now: datetime,
+    ) -> int:
         if not count:
             return 0
-        post_ids = list(
-            Post.objects.filter(status=Post.Status.PUBLISHED).values_list(
-                'id', flat=True
+        # The posts of this run are still in memory: no query is needed.
+        # Without new published posts (for example ``--posts 0``) comment
+        # the published posts that are already in the database.
+        published = [
+            post for post in new_posts if post.status == Post.Status.PUBLISHED
+        ]
+        if not published:
+            published = list(
+                Post.objects.filter(status=Post.Status.PUBLISHED).only(
+                    'id', 'created_at'
+                )
             )
-        )
-        if not post_ids:
+        if not published:
             raise CommandError(SEED_NO_PUBLISHED_POSTS_ERROR)
 
         comments = [
             Comment(
-                post_id=random.choice(post_ids),
+                post=random.choice(published),
                 author_id=random.choice(user_ids),
                 body=' '.join(
                     self.fake.sentences(
@@ -300,6 +365,12 @@ class Command(BaseCommand):
             for _ in range(count)
         ]
         Comment.objects.bulk_create(comments, batch_size=SEED_BATCH_SIZE)
+        # A comment is written after its post and not later than now.
+        for comment in comments:
+            comment.created_at = random_moment(comment.post.created_at, now)
+        Comment.objects.bulk_update(
+            comments, ['created_at'], batch_size=SEED_BATCH_SIZE
+        )
         return len(comments)
 
     # -- output -------------------------------------------------------------

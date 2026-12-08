@@ -25,7 +25,8 @@ requirements/        base.txt, dev.txt, prod.txt
 logs/                log files (ignored by git)
 apps/
     auths/           custom user model, JWT authentication
-    blog/            posts, comments, categories, tags, admin, seed command
+    blog/            posts, comments, categories, tags, admin,
+                     seed command, 50 ORM queries (queries.py)
 settings/            Django project package and configuration root
     .env             secrets (never committed, see .env.example)
     conf.py          reads .env via python-decouple
@@ -50,6 +51,7 @@ pip install -r requirements/dev.txt      # prod: requirements/prod.txt
 cp settings/.env.example settings/.env   # then set BLOG_SECRET_KEY
 python manage.py migrate
 python manage.py seed                    # optional: fake data, see Seeding
+python manage.py queries                 # optional: the ORM queries, see Queries
 python manage.py createsuperuser         # asks for email, names, password
 python manage.py runserver               # admin: http://127.0.0.1:8000/admin/
 ```
@@ -109,6 +111,11 @@ What the command creates:
 - Posts with unique slugs: 70% published and 30% drafts, 10% without a
   category and 0 to 5 tags each.
 - Comments, only on published posts.
+- Realistic dates: every post is created at a random moment of the last
+  365 days. About 30% of the posts were edited 1 to 30 days later (never
+  after now), the other posts have `updated_at` equal to `created_at`. A
+  comment is written at a random moment between its post and now. The
+  numbers are constants in [`apps/blog/constants.py`](apps/blog/constants.py).
 - Everything is inserted with `bulk_create` in one transaction, so a failed
   run changes nothing (this includes `--clear`).
 
@@ -170,6 +177,74 @@ yourself).
 
 Categories and tags show how many posts use them and can be searched by name;
 comments can be searched and filtered by post, author and date.
+
+## Queries
+
+Homework 3 is 50 Django ORM queries on the seeded data. Run `seed` first,
+because the queries need posts, comments, tags and users to work on.
+
+- [`apps/blog/queries.py`](apps/blog/queries.py): one function per query and
+  the `QUERIES` dict `{number: function}` at the bottom.
+- [`apps/blog/management/commands/queries.py`](apps/blog/management/commands/queries.py):
+  the command that runs them.
+
+| Command | What it does |
+| --- | --- |
+| `python manage.py queries` | runs all queries except 40-44 (they change the data) |
+| `python manage.py queries --number 31` | runs only query 31; this also works for 40-44 |
+| `python manage.py queries --number 6 --sql` | also prints the SQL sent to the database |
+
+```
+$ python manage.py queries --number 31
+#31 categories_with_post_count — 1 SQL query
+  Career {'post_count': 15}
+  Python {'post_count': 15}
+  Web Development {'post_count': 15}
+  DevOps {'post_count': 13}
+  Testing {'post_count': 10}
+  (8 rows)
+
+$ python manage.py queries --number 6 --sql
+#6 has_drafts — 1 SQL query
+SELECT 1 AS "a" FROM "blog_post" WHERE "blog_post"."status" = 'draft' LIMIT 1
+  True
+```
+
+For every query the command prints the number and the function name, how
+many SQL queries it made and the result. A list or QuerySet shows its first 5
+rows and the total number of rows; model objects also show the values added
+by `annotate()` (`{'post_count': 15}`). Statements that only control a
+transaction (`BEGIN`, `SAVEPOINT`, ...) are not counted. A number that does not
+exist is a `CommandError`.
+
+Queries with arguments get sample values from `sample_arguments()` in the
+command: a dict `{number: {argument: value}}`. Slugs and the email domain come
+from the seed lists, and the rest (the email of an author, a title word, a
+month that has posts) is read from the database, so the results are not empty.
+Queries 20 (every seeded user has commented) and 26 (it must be empty) may
+return no rows.
+
+**Queries 40-44 change the data** (they create a tag, publish old drafts, tag and
+merge categories and delete comments). They run only with `--number`. They can
+be run again safely; `python manage.py seed --clear` brings back fresh data.
+
+| Level | Queries | What they show |
+| --- | --- | --- |
+| 1 First queries | 1-7 | `order_by`, slicing, `first()`, `count()`, `exists()` |
+| 2 Field lookups | 8-14 | `icontains`, `iendswith`, `isnull`, `in`, `year`/`month`, `date__range` |
+| 3 Relations | 15-21 | `author__email`, `distinct()`, two chained `filter()` calls for "both tags" |
+| 4 Q and F | 22-26 | `Q` objects joined with OR, `F` across fields and relations |
+| 5 values | 27-28 | `values_list(flat=True)`, `values()` with `F` and `Coalesce` |
+| 6 aggregate | 29-30 | `Count(filter=...)`, `Min`, `Max`, `Avg` over an annotation |
+| 7 annotate | 31-36 | `Count`, `HAVING`, `values().annotate()`, `distinct=True` |
+| 8 Functions | 37-39 | `Concat`, `TruncMonth`, `Case`/`When` |
+| 9 Changing data | 40-44 | `get_or_create`, `update()`, `add()`, `delete()`, a transaction |
+| 10 N+1 | 45-47 | `select_related`, `prefetch_related` with `Prefetch` |
+| 11 Subquery | 48-50 | `Subquery`, `OuterRef`, `Exists` |
+
+Every read query makes exactly 1 SQL query. Queries 46 and 47 make 2 and
+query 45 makes 1 however many rows there are. The tests in
+`apps/blog/test_queries_*.py` check the results and the number of queries.
 
 ## Authentication
 
