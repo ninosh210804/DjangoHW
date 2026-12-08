@@ -146,3 +146,5 @@ SAMPLE_PERIOD_DAYS = 90  # the date range of query 14: the last 90 days
 SAMPLE_CATEGORIES = 2  # categories whose slugs query 11 looks for
 SAMPLE_MIN_POSTS = 10  # a tag must be used in at least 10 posts (query 34)
 SAMPLE_LAST_NAME_LETTERS = 3  # letters of the last name in query 37
+SAMPLE_TAG_NAME = 'Django ORM'  # query 40 creates this tag the first time
+SAMPLE_OLD_DRAFT_DAYS = 90  # query 41 publishes drafts older than this

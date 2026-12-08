@@ -32,8 +32,10 @@ from apps.blog.constants import (
     SAMPLE_LAST_NAME_LETTERS,
     SAMPLE_MIN_POSTS,
     SAMPLE_MISSING,
+    SAMPLE_OLD_DRAFT_DAYS,
     SAMPLE_PAGE,
     SAMPLE_PERIOD_DAYS,
+    SAMPLE_TAG_NAME,
     SEED_EMAIL_DOMAIN,
     TAG_NAMES,
     TRANSACTION_STATEMENTS,
@@ -112,6 +114,17 @@ def sample_arguments() -> dict[int, dict[str, Any]]:
         34: {'min_posts': SAMPLE_MIN_POSTS},
         # Part of a full name, like "john smi" for John Smith.
         37: {'text': full_name_part(user)},
+        # Queries 40-44 change the data: run them with --number.
+        40: {'name': SAMPLE_TAG_NAME},
+        41: {'days': SAMPLE_OLD_DRAFT_DAYS},
+        42: {
+            'category_slug': slugify(CATEGORY_NAMES[0]),
+            'tag_slug': slugify(TAG_NAMES[0]),
+        },
+        43: {
+            'source_slug': slugify(CATEGORY_NAMES[-1]),
+            'target_slug': slugify(CATEGORY_NAMES[-2]),
+        },
     }
 
 

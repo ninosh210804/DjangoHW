@@ -37,11 +37,20 @@ def fake_queries() -> dict[int, object]:
     return {1: list_of_categories, 2: count_posts, 40: changes_data}
 
 
+def use_fake_queries(test: TestCase) -> None:
+    """Make the command run the fake queries without sample arguments."""
+    for name, value in (
+        ('QUERIES', fake_queries()),
+        ('sample_arguments', dict),
+    ):
+        patcher = mock.patch.object(command_module, name, value)
+        patcher.start()
+        test.addCleanup(patcher.stop)
+
+
 class OutputFormatTests(TestCase):
     def setUp(self) -> None:
-        patcher = mock.patch.object(command_module, 'QUERIES', fake_queries())
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        use_fake_queries(self)
 
     def test_header_has_number_name_and_sql_count(self) -> None:
         output = run_command(number=2)
@@ -140,9 +149,7 @@ class OutputFormatTests(TestCase):
 
 class SelectionTests(TestCase):
     def setUp(self) -> None:
-        patcher = mock.patch.object(command_module, 'QUERIES', fake_queries())
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        use_fake_queries(self)
 
     def test_all_queries_run_except_the_ones_that_change_data(self) -> None:
         output = run_command()

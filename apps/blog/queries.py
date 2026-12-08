@@ -7,6 +7,7 @@ returns a lazy ``QuerySet`` or a plain value; the database does the work.
 from datetime import date, timedelta
 from typing import Any
 
+from django.db import transaction
 from django.db.models import (
     Avg,
     Case,
@@ -21,6 +22,7 @@ from django.db.models import (
 )
 from django.db.models.functions import Coalesce, Concat, TruncMonth
 from django.utils import timezone
+from django.utils.text import slugify
 
 from apps.auths.models import User
 from apps.blog.constants import (
@@ -394,6 +396,78 @@ def posts_with_popularity() -> QuerySet[Post]:
     )
 
 
+# --- Level 9: changing data -------------------------------------------------
+
+
+def get_or_create_tag(name: str) -> tuple[Tag, bool]:
+    """Return the tag with this name and ``True`` if it was just created.
+
+    The tag is searched by its slug: the slug is unique and "Django ORM" and
+    "django orm" give the same slug, so the second call finds the first tag.
+    The name is used only when the tag is created. (Tags made by the seed or
+    the admin get their slug from the name.)
+    """
+    slug = slugify(name)
+    if not slug:
+        raise ValueError(f'The name {name!r} gives an empty slug.')
+    return Tag.objects.get_or_create(slug=slug, defaults={'name': name})
+
+
+def publish_old_drafts(days: int) -> int:
+    """Publish the drafts created more than ``days`` days ago.
+
+    ``update()`` does not call ``save()``, so ``auto_now`` does not work and
+    ``updated_at`` is set here. Returns the number of changed posts.
+    """
+    now = timezone.now()
+    return Post.objects.filter(
+        status=Post.Status.DRAFT, created_at__lt=now - timedelta(days=days)
+    ).update(status=Post.Status.PUBLISHED, updated_at=now)
+
+
+def tag_category_posts(category_slug: str, tag_slug: str) -> int:
+    """Add the tag to every post of the category; return their number.
+
+    ``add()`` skips the posts that already have the tag, so nobody gets it
+    twice. The tag must exist (``Tag.DoesNotExist`` otherwise).
+    """
+    tag = Tag.objects.get(slug=tag_slug)
+    post_ids = list(
+        Post.objects.filter(category__slug=category_slug).values_list(
+            'id', flat=True
+        )
+    )
+    tag.posts.add(*post_ids)
+    return len(post_ids)
+
+
+def merge_categories(source_slug: str, target_slug: str) -> int:
+    """Move the posts of the source category to the target and delete it.
+
+    The posts are moved first: the category has ``on_delete=SET_NULL``, so
+    deleting it first would leave its posts without a category. All steps run
+    in one transaction. Returns the number of moved posts.
+    """
+    if source_slug == target_slug:
+        raise ValueError('A category cannot be merged into itself.')
+    with transaction.atomic():
+        target = Category.objects.get(slug=target_slug)
+        moved = Post.objects.filter(category__slug=source_slug).update(
+            category=target
+        )
+        Category.objects.filter(slug=source_slug).delete()
+    return moved
+
+
+def delete_inactive_users_comments() -> int:
+    """Delete the comments written by inactive users; return their number.
+
+    ``delete()`` returns the total and a dict with a number for each model.
+    """
+    _, deleted = Comment.objects.filter(author__is_active=False).delete()
+    return deleted.get(Comment._meta.label, 0)
+
+
 QUERIES: dict[int, Any] = {
     1: categories_by_name,
     2: published_posts,
@@ -434,4 +508,9 @@ QUERIES: dict[int, Any] = {
     37: search_users_by_full_name,
     38: published_posts_per_month,
     39: posts_with_popularity,
+    40: get_or_create_tag,
+    41: publish_old_drafts,
+    42: tag_category_posts,
+    43: merge_categories,
+    44: delete_inactive_users_comments,
 }
